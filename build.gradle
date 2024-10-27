@@ -1,0 +1,31 @@
+plugins {
+    id 'java'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // https://mvnrepository.com/artifact/net.java.dev.appframework/appframework
+    implementation group: 'net.java.dev.appframework', name: 'appframework', version: '1.03'
+
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs("src/main/java")
+        }
+        output.resourcesDir="build/classes/java/main"
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
