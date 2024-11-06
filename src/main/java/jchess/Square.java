@@ -20,6 +20,8 @@
  */
 package jchess;
 
+import java.util.Objects;
+
 /**
  * Class to represent a chessboard square
  */
@@ -54,5 +56,25 @@ public class Square
     {
         this.piece = piece;
         this.piece.square = this;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof Square square))
+        {
+            return false;
+        }
+
+        return (square.pozX == this.pozX && square.pozY == this.pozY);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pozX, pozY);
+    }
+
+    @Override
+    public String toString() {
+        return pozX + ":" + pozY;
     }
 }
