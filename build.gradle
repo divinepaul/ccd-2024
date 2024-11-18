@@ -22,9 +22,6 @@ jar {
 }
 
 dependencies {
-    // https://mvnrepository.com/artifact/net.java.dev.appframework/appframework
-    implementation group: 'net.java.dev.appframework', name: 'appframework', version: '1.03'
-
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
 }

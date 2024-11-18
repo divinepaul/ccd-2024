@@ -20,7 +20,6 @@
  */
 package jchess;
 
-import java.awt.*;
 import java.net.*;
 import java.io.*;
 import java.nio.file.Path;
@@ -43,46 +42,9 @@ public class GUI
     {
         this.game = new Game();
 
-        //this.drawGUI();
-    }/*--endOf-GUI--*/
-
-    /*Method load image by a given name with extension
-     * @name     : string of image to load for ex. "chessboard.jpg"
-     * @returns  : image or null if cannot load
-     * */
-
-    static Image loadImage(String name)
-    {
-        System.out.println("test");
-        if (CONFIG_FILE == null)
-        {
-            return null;
-        }
-        Image img = null;
-        Toolkit tk = Toolkit.getDefaultToolkit();
-        try
-        {
-            String imageLink = "jchess/theme/" + CONFIG_FILE.getProperty("THEME", "default") + "/images/" + name;
-            System.out.println(imageLink);
-            System.out.println(CONFIG_FILE.getProperty("THEME"));
-
-            URL classPath = Thread.currentThread().getContextClassLoader().getResource(imageLink);
-            System.out.println(classPath);
-            img = tk.getImage(classPath);
-        }
-        catch (Exception e)
-        {
-            System.out.println("some error loading image!");
-            e.printStackTrace();
-        }
-        return img;
-    }/*--endOf-loadImage--*/
-
-
-    static boolean themeIsValid(String name)
-    {
-        return true;
     }
+
+
 
     static String getJarPath()
     {

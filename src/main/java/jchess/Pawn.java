@@ -21,8 +21,6 @@
 package jchess;
 
 import java.util.ArrayList;
-import java.awt.Graphics;
-import java.awt.Image;
 
 /**
  * Class to represent a pawn piece
@@ -66,30 +64,12 @@ public class Pawn extends Piece
 {
 
     boolean down;
-    protected static final Image imageWhite = GUI.loadImage("Pawn-W.png");
-    protected static final Image imageBlack = GUI.loadImage("Pawn-B.png");
     public static short value = 1;
 
     Pawn(Chessboard chessboard, Player player)
     {
         super(chessboard, player);
-        //this.setImages("Pawn-W.png", "Pawn-B.png");
         this.symbol = "";
-        this.setImage();
-    }
-
-    @Override
-    void setImage()
-    {
-        if (this.player.color == this.player.color.black)
-        {
-            image = imageBlack;
-        }
-        else
-        {
-            image = imageWhite;
-        }
-        orgImage = image;
     }
 
     /**

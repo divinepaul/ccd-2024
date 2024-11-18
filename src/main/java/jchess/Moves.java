@@ -22,13 +22,6 @@ package jchess;
 
 import java.util.ArrayList;
 import java.util.Stack;
-import java.awt.Point;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.table.*;
-import java.awt.Dimension;
-import java.awt.Rectangle;
-import javax.swing.JOptionPane;
 
 /** Class representing the players moves, it's also checking
  * that the moves taken by player are correct.
@@ -36,7 +29,7 @@ import javax.swing.JOptionPane;
  * The history of moves is printing in a table
  * @param game The current game
  */
-public class Moves extends AbstractTableModel
+public class Moves 
 {
 
     private ArrayList<String> move = new ArrayList<String>();
@@ -46,9 +39,6 @@ public class Moves extends AbstractTableModel
     {
         Settings.lang("white"), Settings.lang("black")
     };
-    private MyDefaultTableModel tableModel;
-    private JScrollPane scrollPane;
-    private JTable table;
     private boolean enterBlack = false;
     private Game game;
     protected Stack<Move> moveBackStack = new Stack<Move>();
@@ -62,98 +52,30 @@ public class Moves extends AbstractTableModel
     Moves(Game game)
     {
         super();
-        this.tableModel = new MyDefaultTableModel();
-        this.table = new JTable(this.tableModel);
-        this.scrollPane = new JScrollPane(this.table);
-        this.scrollPane.setMaximumSize(new Dimension(100, 100));
-        this.table.setMinimumSize(new Dimension(100, 100));
         this.game = game;
-
-        this.tableModel.addColumn(this.names[0]);
-        this.tableModel.addColumn(this.names[1]);
-        this.addTableModelListener(null);
-        this.tableModel.addTableModelListener(null);
-        this.scrollPane.setAutoscrolls(true);
     }
 
     public void draw()
     {
     }
 
-    @Override
-    public String getValueAt(int x, int y)
-    {
-        return this.move.get((y * 2) - 1 + (x - 1));
-    }
 
-    @Override
     public int getRowCount()
     {
         return this.rowsNum;
     }
 
-    @Override
     public int getColumnCount()
     {
         return this.columnsNum;
     }
 
-    protected void addRow()
-    {
-        this.tableModel.addRow(new String[2]);
-    }
-
     protected void addCastling(String move)
     {
         this.move.remove(this.move.size() - 1);//remove last element (move of Rook)
-        if (!this.enterBlack)
-        {
-            this.tableModel.setValueAt(move, this.tableModel.getRowCount() - 1, 1);//replace last value
-        }
-        else
-        {
-            this.tableModel.setValueAt(move, this.tableModel.getRowCount() - 1, 0);//replace last value
-        }
         this.move.add(move);//add new move (O-O or O-O-O)
     }
 
-    @Override
-    public boolean isCellEditable(int a, int b)
-    {
-        return false;
-    }
-
-    /** Method of adding new moves to the table
-     * @param str String which in is saved player move
-     */
-    protected void addMove2Table(String str)
-    {
-        try
-        {
-            if (!this.enterBlack)
-            {
-                this.addRow();
-                this.rowsNum = this.tableModel.getRowCount() - 1;
-                this.tableModel.setValueAt(str, rowsNum, 0);
-            }
-            else
-            {
-                this.tableModel.setValueAt(str, rowsNum, 1);
-                this.rowsNum = this.tableModel.getRowCount() - 1;
-            }
-            this.enterBlack = !this.enterBlack;
-            this.table.scrollRectToVisible(table.getCellRect(table.getRowCount() - 1, 0, true));//scroll to down
-
-        }
-        catch (java.lang.ArrayIndexOutOfBoundsException exc)
-        {
-            if (this.rowsNum > 0)
-            {
-                this.rowsNum--;
-                addMove2Table(str);
-            }
-        }
-    }
 
     /** Method of adding new move
      * @param move String which in is capt player move
@@ -163,7 +85,6 @@ public class Moves extends AbstractTableModel
         if (isMoveCorrect(move))
         {
             this.move.add(move);
-            this.addMove2Table(move);
             this.moveForwardStack.clear();
         }
 
@@ -235,9 +156,7 @@ public class Moves extends AbstractTableModel
         else
         {
             this.move.add(locMove);
-            this.addMove2Table(locMove);
         }
-        this.scrollPane.scrollRectToVisible(new Rectangle(0, this.scrollPane.getHeight() - 2, 1, 1));
 
         if (registerInHistory)
         {
@@ -250,10 +169,7 @@ public class Moves extends AbstractTableModel
         this.moveForwardStack.clear();
     }
 
-    public JScrollPane getScrollPane()
-    {
-        return this.scrollPane;
-    }
+    
 
     public ArrayList<String> getMoves()
     {
@@ -300,8 +216,6 @@ public class Moves extends AbstractTableModel
                 }
                 if (this.enterBlack)
                 {
-                    this.tableModel.setValueAt("", this.tableModel.getRowCount() - 1, 0);
-                    this.tableModel.removeRow(this.tableModel.getRowCount() - 1);
 
                     if (this.rowsNum > 0)
                     {
@@ -310,10 +224,6 @@ public class Moves extends AbstractTableModel
                 }
                 else
                 {
-                    if (this.tableModel.getRowCount() > 0)
-                    {
-                        this.tableModel.setValueAt("", this.tableModel.getRowCount() - 1, 1);
-                    }
                 }
                 this.move.remove(this.move.size() - 1);
                 this.enterBlack = !this.enterBlack;
@@ -491,7 +401,6 @@ public class Moves extends AbstractTableModel
         {
             if (!Moves.isMoveCorrect(locMove.trim())) //if not
             {
-                JOptionPane.showMessageDialog(this.game, Settings.lang("invalid_file_to_load") + move);
                 return;//show message and finish reading game
             }
         }
@@ -539,7 +448,6 @@ public class Moves extends AbstractTableModel
                 
                 if (!canMove) //if move is illegal
                 {
-                    JOptionPane.showMessageDialog(this.game, Settings.lang("illegal_move_on") + locMove);
                     return;//finish reading game and show message
                 }
                 continue;
@@ -568,17 +476,18 @@ public class Moves extends AbstractTableModel
                         {
                             continue;
                         }
-                        ArrayList pieceMoves = squares[i][j].piece.allMoves();
-                        for(Object square : pieceMoves)
-                        {
-                            Square currSquare = (Square)square;
-                            if(currSquare.pozX == xTo && currSquare.pozY == yTo)
-                            {
-                                xFrom = squares[i][j].piece.square.pozX;
-                                yFrom = squares[i][j].piece.square.pozY;
-                                pieceFound = true;
-                            }
-                        }
+                        // TODO: figure out what this is 
+                        //
+                        // for(Object square : pieceMoves)
+                        // {
+                        //     Square currSquare = (Square)square;
+                        //     if(currSquare.pozX == xTo && currSquare.pozY == yTo)
+                        //     {
+                        //         xFrom = squares[i][j].piece.square.pozX;
+                        //         yFrom = squares[i][j].piece.square.pozY;
+                        //         pieceFound = true;
+                        //     }
+                        // }
                     }
                 }
             }
@@ -592,29 +501,9 @@ public class Moves extends AbstractTableModel
             canMove = this.game.simulateMove(xFrom, yFrom, xTo, yTo);
             if (!canMove) //if move is illegal
             {
-                JOptionPane.showMessageDialog(this.game, Settings.lang("illegal_move_on") + locMove);
                 this.game.chessboard.activeSquare = null;
                 return;//finish reading game and show message
             }
         }
-    }
-}
-/*
- * Overriding DefaultTableModel and  isCellEditable method
- * (history cannot be edited by player)
- */
-
-class MyDefaultTableModel extends DefaultTableModel
-{
-
-    MyDefaultTableModel()
-    {
-        super();
-    }
-
-    @Override
-    public boolean isCellEditable(int a, int b)
-    {
-        return false;
     }
 }

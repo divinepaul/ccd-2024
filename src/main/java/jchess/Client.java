@@ -28,7 +28,6 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.JOptionPane;
 import jchess.server.Connection_info;
 
 /**
@@ -165,7 +164,6 @@ public class Client implements Runnable
                     game.client = this;
                     game.chat.client = this;
                     game.newGame();//start new Game
-                    game.chessboard.draw();
                 }
                 else if (in.equals("#errorConnection"))
                 {
@@ -173,23 +171,7 @@ public class Client implements Runnable
                 }
                 else if(in.equals("#undoAsk") && !this.isObserver)
                 {
-                    int result = JOptionPane.showConfirmDialog(
-                        null, 
-                        Settings.lang("your_oponent_plase_to_undo_move_do_you_agree"), 
-                        Settings.lang("confirm_undo_move"), 
-                        JOptionPane.YES_NO_OPTION
-                    );
-                    
-                    if( result == JOptionPane.YES_OPTION )
-                    {
-                        game.chessboard.undo();
-                        game.switchActive();
-                        this.sendUndoAnswerPositive();
-                    }
-                    else 
-                    {
-                        this.sendUndoAnswerNegative();
-                    }
+
                 }
                 else if(in.equals("#undoAnswerPositive") && ( this.wait4undoAnswer || this.isObserver ) )
                 {
