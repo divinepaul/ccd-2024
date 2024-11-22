@@ -23,17 +23,19 @@ import jchess.Moves.castling;
 class Move
 {
 
-    protected Square from = null;
-    protected Square to = null;
+    protected HexCell from = null;
+    protected HexCell to = null;
     protected Piece movedPiece = null;
     protected Piece takenPiece = null;
     protected Piece promotedTo = null;
     protected boolean wasEnPassant = false;
     protected castling castlingMove = castling.none;
     protected boolean wasPawnTwoFieldsMove = false;
+    public Player player;
 
-    Move(Square from, Square to, Piece movedPiece, Piece takenPiece, castling castlingMove, boolean wasEnPassant, Piece promotedPiece)
+    Move(Player player, HexCell from, HexCell to, Piece movedPiece, Piece takenPiece, castling castlingMove, boolean wasEnPassant, Piece promotedPiece)
     {
+        this.player = player;
         this.from = from;
         this.to = to;
 
@@ -43,22 +45,19 @@ class Move
         this.castlingMove = castlingMove;
         this.wasEnPassant = wasEnPassant;
 
-        if (movedPiece.name.equals("Pawn") && Math.abs(to.pozY - from.pozY) == 2)
-        {
-            this.wasPawnTwoFieldsMove = true;
-        }
-        else if (movedPiece.name.equals("Pawn") && to.pozY == Chessboard.bottom || to.pozY == Chessboard.top && promotedPiece != null)
-        {
-            this.promotedTo = promotedPiece;
-        }
+        // TODO: check promotions, 
+        // if (movedPiece.name.equals("Pawn") && to.pozY == Chessboard.bottom || to.pozY == Chessboard.top && promotedPiece != null)
+        // {
+        //     this.promotedTo = promotedPiece;
+        // }
     }
 
-    public Square getFrom()
+    public HexCell getFrom()
     {
         return this.from;
     }
 
-    public Square getTo()
+    public HexCell getTo()
     {
         return this.to;
     }
@@ -91,5 +90,10 @@ class Move
     public Piece getPromotedPiece()
     {
         return this.promotedTo;
+    }
+    @Override
+    public String toString(){
+        // TODO: generate correct move notiations
+        return this.movedPiece.getPosition() + this.movedPiece.cell.toString();
     }
 }

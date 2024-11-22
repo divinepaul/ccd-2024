@@ -15,6 +15,7 @@
 
 package jchess;
 
+
 public class JChessApp {
     public static void main(String[] args) {
         Game game = new Game();

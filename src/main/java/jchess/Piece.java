@@ -20,104 +20,68 @@
  */
 package jchess;
 
-
 import java.util.ArrayList;
 import java.util.Iterator;
+
 /**
-Class to represent a piece (any kind) - this class should be extended to represent pawn, bishop etc.
+ * Class to represent a piece (any kind) - this class should be extended to
+ * represent pawn, bishop etc.
  */
-public abstract class Piece
-{
+public abstract class Piece {
 
     Chessboard chessboard; // <-- this relations isn't in class diagram, but it's necessary :/
-    public Square square;
-    public Player player;
-    String name;
-    protected String symbol;
-    public static short value = 0;
+    public HexCell cell;
+    public final Player player;
+    public PieceType type;
 
-    Piece(Chessboard chessboard, Player player)
-    {
+    Piece(Chessboard chessboard, Player player) {
         this.chessboard = chessboard;
         this.player = player;
-        this.name = this.getClass().getSimpleName();
-
     }
 
-    boolean canMove(Square square, ArrayList allmoves)
-    {
-        //throw new UnsupportedOperationException("Not supported yet.");
-        ArrayList moves = allmoves;
-        for (Iterator it = moves.iterator(); it.hasNext();)
-        {
-            Square sq = (Square) it.next();//get next from iterator
-            if (sq == square)
-            {//if adress is the same
-                return true; //piece canMove
+    public enum PieceType {
+        PAWN,
+        ROOK,
+        KNIGHT,
+        BISHOP,
+        QUEEN,
+        KING,
+    }
+
+    abstract public ArrayList<HexCell> allMoves();
+
+    abstract public String getNotation();
+
+    /**
+     * Method to check if a piece can move to a cell
+     * 
+     * @param target
+     * @return true if a piece can move to a square
+     */
+    boolean canMoveTo(HexCell target) {
+        ArrayList<HexCell> moves = this.allMoves();
+        for (Iterator<HexCell> it = moves.iterator(); it.hasNext();) {
+            HexCell sq = (HexCell) it.next();
+            // Allove move if the cell the the same.
+            if (sq.isEqual(target)) {
+                return true;
             }
         }
-        return false;//if not, piece cannot move
-    }
-
-
-    abstract public ArrayList allMoves();
-
-    /** Method is useful for out of bounds protection
-     * @param x  x position on chessboard
-     * @param y y position on chessboard
-     * @return true if parameters are out of bounds (array)
-     * */
-    protected boolean isout(int x, int y)
-    {
-        if (x < 0 || x > 7 || y < 0 || y > 7)
-        {
-            return true;
-        }
         return false;
     }
 
-    /** 
-     * @param x y position on chessboard
-     * @param y  y position on chessboard
-     * @return true if can move, false otherwise
-     * */
-    protected boolean checkPiece(int x, int y)
-    {
-        if (chessboard.squares[x][y].piece != null
-                && chessboard.squares[x][y].piece.name.equals("King"))
-        {
-            return false;
-        }
-        Piece piece = chessboard.squares[x][y].piece;
-        if (piece == null || //if this sqhuare is empty
-                piece.player != this.player) //or piece is another player
-        {
-            return true;
-        }
-        return false;
+    public HexCell getPosition() {
+        return this.cell;
     }
 
-    /** Method check if piece has other owner than calling piece
-     * @param x x position on chessboard
-     * @param y y position on chessboard
-     * @return true if owner(player) is different
-     * */
-    protected boolean otherOwner(int x, int y)
-    {
-        Square sq = chessboard.squares[x][y];
-        if (sq.piece == null)
-        {
-            return false;
+    public void setPosition(HexCell cell) {
+        if (canMoveTo(cell)) {
+            this.cell = cell;
         }
-        if (this.player != sq.piece.player)
-        {
-            return true;
-        }
-        return false;
     }
 
-    public String getSymbol()
-    {
-        return this.symbol;
+    public Player getPlayer() {
+        return this.player;
     }
+
 }

@@ -26,17 +26,18 @@ public class GameClock implements Runnable
 
     public Clock clock1;
     public Clock clock2;
+    public Clock clock3;
     private Clock runningClock;
     private Settings settings;
     private Thread thread;
     private Game game;
-    private String white_clock, black_clock;
 
     GameClock(Game game)
     {
         super();
         this.clock1 = new Clock();//white player clock
         this.clock2 = new Clock();//black player clock
+        this.clock3 = new Clock();//black player clock
         this.runningClock = this.clock1;//running/active clock
         this.game = game;
         this.settings = game.settings;
@@ -44,7 +45,7 @@ public class GameClock implements Runnable
         int time = this.settings.getTimeForGame();
 
         this.setTimes(time, time);
-        this.setPlayers(this.settings.playerBlack, this.settings.playerWhite);
+        this.setPlayers(this.settings.playerBlack, this.settings.playerWhite, this.settings.playerRed);
 
         this.thread = new Thread(this);
         if (this.settings.timeLimitSet)
@@ -108,21 +109,11 @@ public class GameClock implements Runnable
      * @param p1 Capt player information
      * @param p2 Capt player information
      */
-    private void setPlayers(Player p1, Player p2)
+    private void setPlayers(Player p1, Player p2, Player p3)
     {
-        /*in documentation it's called 'setPlayer' but when we've 'setTimes' better to use
-         * one convention of naming methods - this've to be repaired in documentation by Wąsu:P
-        dojdziemy do tego:D:D:D*/
-        if (p1.color == p1.color.white)
-        {
-            this.clock1.setPlayer(p1);
-            this.clock2.setPlayer(p2);
-        }
-        else
-        {
-            this.clock1.setPlayer(p2);
-            this.clock2.setPlayer(p1);
-        }
+        this.clock1.setPlayer(p1);
+        this.clock2.setPlayer(p2);
+        this.clock3.setPlayer(p3);
     }
 
     /** Method with is running the time on clock

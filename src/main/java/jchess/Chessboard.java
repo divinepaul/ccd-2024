@@ -21,570 +21,154 @@
 package jchess;
 
 import java.util.ArrayList;
-import java.util.Iterator;
-import jchess.Moves.castling;
+import java.util.List;
 
-/** Class to represent chessboard. Chessboard is made from squares.
+import java.util.stream.Collectors;
+
+
+/**
+ * Class to represent chessboard. Chessboard is made from squares.
  * It is setting the squers of chessboard and sets the pieces(pawns)
  * witch the owner is current player on it.
  */
-public class Chessboard 
-{
+public class Chessboard {
+
+    public final ArrayList<HexCell> cells = new ArrayList<HexCell>();
+
+    public final int size = 9;
+    public final int triSize;
 
     public static final int top = 0;
     public static final int bottom = 7;
-    public Square[][] squares;//squares of chessboard
-    public Square activeSquare;
-    private int active_x_square;
-    private int active_y_square;
-    private float square_height;//height of square
-    //public Graphics graph;
-    public static final int img_x = 5;//image x position (used in JChessView class!)
-    public static final int img_y = img_x;//image y position (used in JChessView class!)
-    public static final int img_widht = 480;//image width
-    public static final int img_height = img_widht;//image height
-    private ArrayList moves;
-    private final Settings settings;
-    public King kingWhite;
-    public King kingBlack;
-    //-------- for undo ----------
-    private Square undo1_sq_begin = null;
-    private Square undo1_sq_end = null;
-    private Piece undo1_piece_begin = null;
-    private Piece undo1_piece_end = null;
-    private Piece ifWasEnPassant = null;
-    private Piece ifWasCastling = null;
-    private boolean breakCastling = false; //if last move break castling
-    //----------------------------
-    //For En passant:
-    //|-> Pawn whose in last turn moved two square
-    public Pawn twoSquareMovedPawn = null;
-    public Pawn twoSquareMovedPawn2 = null;
-    private final Moves moves_history;
-
-    /** Chessboard class constructor
-     * @param settings reference to Settings class object for this chessboard
-     * @param moves_history reference to Moves class object for this chessboard 
+    public HexCell activeHexCell;
+    /**
+     * Chessboard class constructor
+     * 
+     * @param settings      reference to Settings class object for this chessboard
+     * @param moves_history reference to Moves class object for this chessboard
      */
-    public Chessboard(Settings settings, Moves moves_history)
-    {
-        this.settings = settings;
-        this.activeSquare = null;
-        this.square_height = ((float) img_height) / 8;//we need to devide to know height of field
-        this.squares = new Square[8][8];//initalization of 8x8 chessboard
-        this.active_x_square = 0;
-        this.active_y_square = 0;
-        for (int i = 0; i < 8; i++)
-        {//create object for each square
-            for (int y = 0; y < 8; y++)
-            {
-                this.squares[i][y] = new Square(i, y, null);
+    public Chessboard(Settings settings, Moves moves_history) {
+        this.triSize = 3 * size - 2;
+
+        // generate all cells
+        for (int a = 0; a < triSize; a++) {
+            for (int b = 0; b < triSize - a; b++) {
+                cells.add(new HexCell(a, b, triSize - a - b - 1));
             }
-        }//--endOf--create object for each square
-        this.moves_history = moves_history;
-    }/*--endOf-Chessboard--*/
+        }
 
+    }
 
-    /** Method setPieces on begin of new game or loaded game
-     * @param places string with pieces to set on chessboard
+    public int getSize() {
+        return size;
+    }
+
+    public int getTriSize() {
+        return triSize;
+    }
+
+    public List<HexCell> getCells() {
+        return cells;
+    }
+
+    List<HexCell> getRowA(int a) {
+        return cells.stream().filter(cell -> cell.a == a).toList();
+    }
+
+    List<HexCell> getRowB(int b) {
+        return cells.stream().filter(cell -> cell.b == b).toList();
+    }
+
+    List<HexCell> getRowC(int c) {
+        return cells.stream().filter(cell -> cell.c == c).toList();
+    }
+
+    public List<HexCell> getNeighbours(){
+        List<HexCell> neighbours = new ArrayList<HexCell>();
+        // TODO: implement get neighbours
+        return  neighbours;
+    }
+
+    @Override
+    public String toString() {
+        return this.cells.stream().map(c -> "(" + c.a + "|" + c.b + "|" + c.c + ")").collect(Collectors.joining(", "));
+    }
+
+    /**
+     * Method setPieces on begin of new game or loaded game
+     * 
+     * @param places  string with pieces to set on chessboard
      * @param plWhite reference to white player
      * @param plBlack reference to black player
      */
-    public void setPieces(String places, Player plWhite, Player plBlack)
-    {
-
-        if (places.isEmpty()) //if newGame
-        {
-            this.setPieces4NewGame(this.settings.upsideDown, plWhite, plBlack);
-
-        } 
-        else //if loadedGame
-        {
-            return;
-        }
+    public void setPieces(Player plWhite, Player plBlack, Player plRed) {
+        this.setPieces4NewGame(plWhite, plBlack, plRed);
     }/*--endOf-setPieces--*/
-
 
     /**
      *
      */
-    private void setPieces4NewGame(boolean upsideDown, Player plWhite, Player plBlack)
-    {
+    private void setPieces4NewGame(Player plWhite, Player plBlack, Player plRed) {
 
-        /* WHITE PIECES */
-        Player player = plBlack;
-        Player player1 = plWhite;
-        if (upsideDown) //if white on Top
-        { 
-            player = plWhite;
-            player1 = plBlack;
-        }
-        this.setFigures4NewGame(0, player, upsideDown);
-        this.setPawns4NewGame(1, player);
-        this.setFigures4NewGame(7, player1, upsideDown);
-        this.setPawns4NewGame(6, player1);
-    }/*--endOf-setPieces(boolean upsideDown)--*/
-
-
-    /**  method set Figures in row (and set Queen and King to right position)
-     *  @param i row where to set figures (Rook, Knight etc.)
-     *  @param player which is owner of pawns
-     *  @param upsideDown if true white pieces will be on top of chessboard
-     * */
-    private void setFigures4NewGame(int i, Player player, boolean upsideDown)
-    {
-
-        if (i != 0 && i != 7)
-        {
-            System.out.println("error setting figures like rook etc.");
-            return;
-        }
-        else if (i == 0)
-        {
-            player.goDown = true;
-        }
-
-        this.squares[0][i].setPiece(new Rook(this, player));
-        this.squares[7][i].setPiece(new Rook(this, player));
-        this.squares[1][i].setPiece(new Knight(this, player));
-        this.squares[6][i].setPiece(new Knight(this, player));
-        this.squares[2][i].setPiece(new Bishop(this, player));
-        this.squares[5][i].setPiece(new Bishop(this, player));
-        if (upsideDown)
-        {
-            this.squares[4][i].setPiece(new Queen(this, player));
-            if (player.color == Player.colors.white)
-            {
-                this.squares[3][i].setPiece(kingWhite = new King(this, player));
-            }
-            else
-            {
-                this.squares[3][i].setPiece(kingBlack = new King(this, player));
-            }
-        }
-        else
-        {
-            this.squares[3][i].setPiece(new Queen(this, player));
-            if (player.color == Player.colors.white)
-            {
-                this.squares[4][i].setPiece(kingWhite = new King(this, player));
-            }
-            else
-            {
-                this.squares[4][i].setPiece(kingBlack = new King(this, player));
-            }
-        }
+        // this.setFigures4NewGame(0, player, upsideDown);
+        // this.setPawns4NewGame(1, player);
+        // this.setFigures4NewGame(7, player1, upsideDown);
+        // this.setPawns4NewGame(6, player1);
     }
 
-    /**  method set Pawns in row
-     *  @param i row where to set pawns
-     *  @param player player which is owner of pawns
-     * */
-    private void setPawns4NewGame(int i, Player player)
-    {
-        if (i != 1 && i != 6)
-        {
-            System.out.println("error setting pawns etc.");
-            return;
-        }
-        for (int x = 0; x < 8; x++)
-        {
-            this.squares[x][i].setPiece(new Pawn(this, player));
-        }
-    }
 
-    /** method to get reference to square from given x and y integeres
-     * @param x x position on chessboard
-     * @param y y position on chessboard
-     * @return reference to searched square
+    /**
+     * method set Figures in row (and set Queen and King to right position)
+     * 
+     * @param i          row where to set figures (Rook, Knight etc.)
+     * @param player     which is owner of pawns
+     * @param upsideDown if true white pieces will be on top of chessboard
      */
-    public Square getSquare(int x, int y)
-    { 
-        if (this.settings.renderLabels)
-        {
-        }
-        double square_x = x / square_height;//count which field in X was clicked
-        double square_y = y / square_height;//count which field in Y was clicked
+    private void setFigures4NewGame(int i, Player player) {
+        // TODO: implement.
 
-        if (square_x > (int) square_x) //if X is more than X parsed to Integer
-        {
-            square_x = (int) square_x + 1;//parse to integer and increment
-        }
-        if (square_y > (int) square_y) //if X is more than X parsed to Integer
-        {
-            square_y = (int) square_y + 1;//parse to integer and increment
-        }
-        //Square newActiveSquare = this.squares[(int)square_x-1][(int)square_y-1];//4test
-        System.out.println("square_x: " + square_x + " square_y: " + square_y + " \n"); //4tests
-        Square result;
-        try
-        {
-            result = this.squares[(int) square_x - 1][(int) square_y - 1];
-        }
-        catch (java.lang.ArrayIndexOutOfBoundsException exc)
-        {
-            System.out.println("!!Array out of bounds when getting Square with Chessboard.getSquare(int,int) : " + exc);
-            return null;
-        }
-        return this.squares[(int) square_x - 1][(int) square_y - 1];
     }
 
-    /** Method selecting piece in chessboard
-     * @param  sq square to select (when clicked))
+    /**
+     * method set Pawns in row
+     * 
+     * @param i      row where to set pawns
+     * @param player player which is owner of pawns
      */
-    public void select(Square sq)
-    {
-        this.activeSquare = sq;
-        this.active_x_square = sq.pozX + 1;
-        this.active_y_square = sq.pozY + 1;
-    }
-    public void unselect()
-    {
-        this.active_x_square = 0;
-        this.active_y_square = 0;
-        this.activeSquare = null;
-    }/*--endOf-unselect--*/
-    
-
-    public void move(Square begin, Square end)
-    {
-        move(begin, end, true);
+    private void setPawns4NewGame(int i, Player player) {
+        // TODO: implement
     }
 
-    /** Method to move piece over chessboard
-     * @param xFrom from which x move piece
-     * @param yFrom from which y move piece
-     * @param xTo to which x move piece
-     * @param yTo to which y move piece
+    /**
+     * method to get reference to cell from given a and b and c integeres
+     * 
+     * @param a a position on chessboard
+     * @param b b position on chessboard
+     * @param c c position on chessboard
+     * @return reference to searched cell
      */
-    public void move(int xFrom, int yFrom, int xTo, int yTo)
-    {
-        Square fromSQ = null;
-        Square toSQ = null;
-        try
-        {
-            fromSQ = this.squares[xFrom][yFrom];
-            toSQ = this.squares[xTo][yTo];
+    public HexCell getHexCell(int a, int b, int c) throws IllegalArgumentException {
+        for(HexCell cell: cells){
+            if(cell.a == a && cell.b == b && cell.c == c){
+                return cell;
+            }
         }
-        catch (java.lang.IndexOutOfBoundsException exc)
-        {
-            System.out.println("error moving piece: " + exc);
-            return;
-        }
-        this.move(this.squares[xFrom][yFrom], this.squares[xTo][yTo], true);
+        throw new IllegalArgumentException("invalid a,b,c cordinates");
     }
 
-    public void move(Square begin, Square end, boolean refresh)
-    {
-        this.move(begin, end, refresh, true);
+    public void move(HexCell begin, HexCell end) {
+        // TODO: implement
     }
 
-    /** Method move piece from square to square
-     * @param begin square from which move piece
-     * @param end square where we want to move piece         *
-     * @param refresh chessboard, default: true
-     * */
-    public void move(Square begin, Square end, boolean refresh, boolean clearForwardHistory)
-    {
 
-        castling wasCastling = Moves.castling.none;
-        Piece promotedPiece = null;
-        boolean wasEnPassant = false;
-        if (end.piece != null)
-        {
-            end.piece.square = null;
-        }
-
-        Square tempBegin = new Square(begin);//4 moves history
-        Square tempEnd = new Square(end);  //4 moves history
-        //for undo
-        undo1_piece_begin = begin.piece;
-        undo1_sq_begin = begin;
-        undo1_piece_end = end.piece;
-        undo1_sq_end = end;
-        ifWasEnPassant = null;
-        ifWasCastling = null;
-        breakCastling = false;
-        // ---
-
-        twoSquareMovedPawn2 = twoSquareMovedPawn;
-
-        begin.piece.square = end;//set square of piece to ending
-        end.piece = begin.piece;//for ending square set piece from beginin square
-        begin.piece = null;//make null piece for begining square
-
-        if (end.piece.name.equals("King"))
-        {
-            if (!((King) end.piece).wasMotion)
-            {
-                breakCastling = true;
-                ((King) end.piece).wasMotion = true;
-            }
-
-            //Castling
-            if (begin.pozX + 2 == end.pozX)
-            {
-                move(squares[7][begin.pozY], squares[end.pozX - 1][begin.pozY], false, false);
-                ifWasCastling = end.piece;  //for undo
-                wasCastling = Moves.castling.shortCastling;
-                //this.moves_history.addMove(tempBegin, tempEnd, clearForwardHistory, wasCastling, wasEnPassant);
-                //return;
-            }
-            else if (begin.pozX - 2 == end.pozX)
-            {
-                move(squares[0][begin.pozY], squares[end.pozX + 1][begin.pozY], false, false);
-                ifWasCastling = end.piece;  // for undo
-                wasCastling = Moves.castling.longCastling;
-                //this.moves_history.addMove(tempBegin, tempEnd, clearForwardHistory, wasCastling, wasEnPassant);
-                //return;
-            }
-            //endOf Castling
-        }
-        else if (end.piece.name.equals("Rook"))
-        {
-            if (!((Rook) end.piece).wasMotion)
-            {
-                breakCastling = true;
-                ((Rook) end.piece).wasMotion = true;
-            }
-        }
-        else if (end.piece.name.equals("Pawn"))
-        {
-            if (twoSquareMovedPawn != null && squares[end.pozX][begin.pozY] == twoSquareMovedPawn.square) //en passant
-            {
-                ifWasEnPassant = squares[end.pozX][begin.pozY].piece; //for undo
-
-                tempEnd.piece = squares[end.pozX][begin.pozY].piece; //ugly hack - put taken pawn in en passant plasty do end square
-
-                squares[end.pozX][begin.pozY].piece = null;
-                wasEnPassant = true;
-            }
-
-            if (begin.pozY - end.pozY == 2 || end.pozY - begin.pozY == 2) //moved two square
-            {
-                breakCastling = true;
-                twoSquareMovedPawn = (Pawn) end.piece;
-            }
-            else
-            {
-                twoSquareMovedPawn = null; //erase last saved move (for En passant)
-            }
-
-            if (end.piece.square.pozY == 0 || end.piece.square.pozY == 7) //promote Pawn
-            {
-                if (clearForwardHistory)
-                {
-                    String color;
-                    if (end.piece.player.color == Player.colors.white)
-                    {
-                        color = "W"; // promotionWindow was show with pieces in this color
-                    }
-                    else
-                    {
-                        color = "B";
-                    }
-
-                    // TODO: choose promotion position 
-
-                    String newPiece = "Queen"; 
-                    if (newPiece.equals("Queen")) // transform pawn to queen
-                    {
-                        Queen queen = new Queen(this, end.piece.player);
-                        queen.chessboard = end.piece.chessboard;
-                        queen.player = end.piece.player;
-                        queen.square = end.piece.square;
-                        end.piece = queen;
-                    }
-                    else if (newPiece.equals("Rook")) // transform pawn to rook
-                    {
-                        Rook rook = new Rook(this, end.piece.player);
-                        rook.chessboard = end.piece.chessboard;
-                        rook.player = end.piece.player;
-                        rook.square = end.piece.square;
-                        end.piece = rook;
-                    }
-                    else if (newPiece.equals("Bishop")) // transform pawn to bishop
-                    {
-                        Bishop bishop = new Bishop(this, end.piece.player);
-                        bishop.chessboard = end.piece.chessboard;
-                        bishop.player = end.piece.player;
-                        bishop.square = end.piece.square;
-                        end.piece = bishop;
-                    }
-                    else // transform pawn to knight
-                    {
-                        Knight knight = new Knight(this, end.piece.player);
-                        knight.chessboard = end.piece.chessboard;
-                        knight.player = end.piece.player;
-                        knight.square = end.piece.square;
-                        end.piece = knight;
-                    }
-                    promotedPiece = end.piece;
-                }
-            }
-        }
-        else if (!end.piece.name.equals("Pawn"))
-        {
-            twoSquareMovedPawn = null; //erase last saved move (for En passant)
-        }
-        //}
-
-        if (refresh)
-        {
-            this.unselect();//unselect square
-        }
-
-        if (clearForwardHistory)
-        {
-            this.moves_history.clearMoveForwardStack();
-            this.moves_history.addMove(tempBegin, tempEnd, true, wasCastling, wasEnPassant, promotedPiece);
-        }
-        else
-        {
-            this.moves_history.addMove(tempBegin, tempEnd, false, wasCastling, wasEnPassant, promotedPiece);
-        }
-    }/*endOf-move()-*/
-
-
-    public boolean redo()
-    {
-        return redo(true);
+    public void redo() {
+        // TODO: implement
     }
 
-    public boolean redo(boolean refresh)
-    {
-        if ( this.settings.gameType == Settings.gameTypes.local ) //redo only for local game
-        {
-            Move first = this.moves_history.redo();
 
-            Square from = null;
-            Square to = null;
-
-            if (first != null)
-            {
-                from = first.getFrom();
-                to = first.getTo();
-
-                this.move(this.squares[from.pozX][from.pozY], this.squares[to.pozX][to.pozY], true, false);
-                if (first.getPromotedPiece() != null)
-                {
-                    Pawn pawn = (Pawn) this.squares[to.pozX][to.pozY].piece;
-                    pawn.square = null;
-
-                    this.squares[to.pozX][to.pozY].piece = first.getPromotedPiece();
-                    Piece promoted = this.squares[to.pozX][to.pozY].piece;
-                    promoted.square = this.squares[to.pozX][to.pozY];
-                }
-                return true;
-            }
-            
-        }
-        return false;
+    public void undo() {
+        // TODO: implement
     }
 
-    public boolean undo()
-    {
-        return undo(true);
-    }
-
-    public synchronized boolean undo(boolean refresh) //undo last move
-    {
-        Move last = this.moves_history.undo();
-
-
-        if (last != null && last.getFrom() != null)
-        {
-            Square begin = last.getFrom();
-            Square end = last.getTo();
-            try
-            {
-                Piece moved = last.getMovedPiece();
-                this.squares[begin.pozX][begin.pozY].piece = moved;
-
-                moved.square = this.squares[begin.pozX][begin.pozY];
-
-                Piece taken = last.getTakenPiece();
-                if (last.getCastlingMove() != castling.none)
-                {
-                    Piece rook = null;
-                    if (last.getCastlingMove() == castling.shortCastling)
-                    {
-                        rook = this.squares[end.pozX - 1][end.pozY].piece;
-                        this.squares[7][begin.pozY].piece = rook;
-                        rook.square = this.squares[7][begin.pozY];
-                        this.squares[end.pozX - 1][end.pozY].piece = null;
-                    }
-                    else
-                    {
-                        rook = this.squares[end.pozX + 1][end.pozY].piece;
-                        this.squares[0][begin.pozY].piece = rook;
-                        rook.square = this.squares[0][begin.pozY];
-                        this.squares[end.pozX + 1][end.pozY].piece = null;
-                    }
-                    ((King) moved).wasMotion = false;
-                    ((Rook) rook).wasMotion = false;
-                    this.breakCastling = false;
-                }
-                else if (moved.name.equals("Rook"))
-                {
-                    ((Rook) moved).wasMotion = false;
-                }
-                else if (moved.name.equals("Pawn") && last.wasEnPassant())
-                {
-                    Pawn pawn = (Pawn) last.getTakenPiece();
-                    this.squares[end.pozX][begin.pozY].piece = pawn;
-                    pawn.square = this.squares[end.pozX][begin.pozY];
-
-                }
-                else if (moved.name.equals("Pawn") && last.getPromotedPiece() != null)
-                {
-                    Piece promoted = this.squares[end.pozX][end.pozY].piece;
-                    promoted.square = null;
-                    this.squares[end.pozX][end.pozY].piece = null;
-                }
-
-                //check one more move back for en passant
-                Move oneMoveEarlier = this.moves_history.getLastMoveFromHistory();
-                if (oneMoveEarlier != null && oneMoveEarlier.wasPawnTwoFieldsMove())
-                {
-                    Piece canBeTakenEnPassant = this.squares[oneMoveEarlier.getTo().pozX][oneMoveEarlier.getTo().pozY].piece;
-                    if (canBeTakenEnPassant.name.equals("Pawn"))
-                    {
-                        this.twoSquareMovedPawn = (Pawn) canBeTakenEnPassant;
-                    }
-                }
-
-                if (taken != null && !last.wasEnPassant())
-                {
-                    this.squares[end.pozX][end.pozY].piece = taken;
-                    taken.square = this.squares[end.pozX][end.pozY];
-                }
-                else
-                {
-                    this.squares[end.pozX][end.pozY].piece = null;
-                }
-
-                if (refresh)
-                {
-                    this.unselect();//unselect square
-                }
-
-            }
-            catch (java.lang.ArrayIndexOutOfBoundsException exc)
-            {
-                return false;
-            }
-            catch (java.lang.NullPointerException exc)
-            {
-                return false;
-            }
-
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
 
 }
