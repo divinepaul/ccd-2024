@@ -22,37 +22,25 @@ package jchess;
 
 import java.util.ArrayList;
 
-public class Pawn extends Piece
-{
+public class Pawn extends Piece {
 
-    boolean down;
-    public static short value = 1;
-
-    Pawn(Chessboard chessboard, Player player)
-    {
-        super(chessboard, player);
-        this.type = PieceType.PAWN;
+    Pawn(Chessboard chessboard, Player player) {
+        super(chessboard, player, PieceType.PAWN);
     }
+
     /**
      * Annotation to superclass Piece changing pawns location
-     * @return  ArrayList with new possition of piece
+     * 
+     * @return ArrayList with new possition of piece
      */
     @Override
-    public ArrayList<HexCell> allMoves()
-    {
+    public ArrayList<HexCell> allMoves() {
         ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this 
+        // TODO: implment this
         return list;
     }
 
-    @Override
-    public String getNotation(){
-        return "P";
-    }
-
-    void promote(Piece newPiece)
-    {
-
+    void promote(Piece newPiece) {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 }

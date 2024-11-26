@@ -21,7 +21,6 @@
 package jchess;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 
 /**
  * Class to represent a piece (any kind) - this class should be extended to
@@ -29,28 +28,18 @@ import java.util.Iterator;
  */
 public abstract class Piece {
 
-    Chessboard chessboard; // <-- this relations isn't in class diagram, but it's necessary :/
-    public HexCell cell;
-    public final Player player;
-    public PieceType type;
+    private final Chessboard chessboard; // <-- this relations isn't in class diagram, but it's necessary :/
+    private HexCell cell;
+    private final Player player;
+    private final PieceType type;
 
-    Piece(Chessboard chessboard, Player player) {
+    Piece(Chessboard chessboard, Player player, PieceType type) {
         this.chessboard = chessboard;
         this.player = player;
-    }
-
-    public enum PieceType {
-        PAWN,
-        ROOK,
-        KNIGHT,
-        BISHOP,
-        QUEEN,
-        KING,
+        this.type = type;
     }
 
     abstract public ArrayList<HexCell> allMoves();
-
-    abstract public String getNotation();
 
     /**
      * Method to check if a piece can move to a cell
@@ -60,10 +49,8 @@ public abstract class Piece {
      */
     boolean canMoveTo(HexCell target) {
         ArrayList<HexCell> moves = this.allMoves();
-        for (Iterator<HexCell> it = moves.iterator(); it.hasNext();) {
-            HexCell sq = (HexCell) it.next();
-            // Allove move if the cell the the same.
-            if (sq.isEqual(target)) {
+        for (HexCell cell : moves) {
+            if (cell.equals(target)) {
                 return true;
             }
         }
@@ -74,6 +61,14 @@ public abstract class Piece {
         return this.cell;
     }
 
+    public HexCell getCell() {
+        return this.cell;
+    }
+
+    public void setCell(HexCell cell) {
+        this.cell = cell;
+    }
+
     public void setPosition(HexCell cell) {
         if (canMoveTo(cell)) {
             this.cell = cell;
@@ -82,6 +77,10 @@ public abstract class Piece {
 
     public Player getPlayer() {
         return this.player;
+    }
+
+    public String getNotation() {
+        return this.type.notation;
     }
 
 }

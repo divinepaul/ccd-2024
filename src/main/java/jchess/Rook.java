@@ -23,25 +23,18 @@ package jchess;
 
 import java.util.ArrayList;
 
-public class Rook extends Piece
-{
+public class Rook extends Piece {
 
-    Rook(Chessboard chessboard, Player player)
-    {
-        super(chessboard, player);//call initializer of super type: Piece
-        this.type = PieceType.ROOK;
+    Rook(Chessboard chessboard, Player player) {
+        super(chessboard, player, PieceType.ROOK);// call initializer of super type: Piece
+
     }
 
     @Override
-    public ArrayList<HexCell> allMoves()
-    {
+    public ArrayList<HexCell> allMoves() {
         ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this 
+        // TODO: implment this
         return list;
     }
 
-    @Override
-    public String getNotation(){
-        return "R";
-    }
 }

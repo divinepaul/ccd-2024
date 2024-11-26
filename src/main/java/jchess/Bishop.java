@@ -28,8 +28,7 @@ import java.util.ArrayList;
 public class Bishop extends Piece {
 
     Bishop(Chessboard chessboard, Player player) {
-        super(chessboard, player); // call initializer of super type: Piece
-        this.type = PieceType.BISHOP;
+        super(chessboard, player, PieceType.BISHOP);
     }
 
     /**
@@ -46,7 +45,7 @@ public class Bishop extends Piece {
 
     @Override
     public String getNotation() {
-        return "r";
+        return "B";
     }
 
 }

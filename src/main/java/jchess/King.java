@@ -25,10 +25,7 @@ import java.util.ArrayList;
 public class King extends Piece {
 
     King(Chessboard chessboard, Player player) {
-        super(chessboard, player);
-        // this.setImages("King-W.png", "King-B.png");
-        this.type = PieceType.KING;
-        // this.image = imageWhite;
+        super(chessboard, player, PieceType.KING);
     }
 
     @Override
@@ -38,18 +35,13 @@ public class King extends Piece {
         return list;
     }
 
-    @Override
-    public String getNotation(){
-        return "K";
-    }
-
     /**
      * Method to check is the king is checked
      * 
      * @return bool true if king is not save, else returns false
      */
     public boolean isChecked() {
-        return !isSafe(this.cell);
+        return !isSafe(this.getCell());
     }
 
     /**
@@ -67,8 +59,7 @@ public class King extends Piece {
      * @param s Squere where is a king
      * @return bool true if king is save, else returns false
      */
-    private boolean isSafe(HexCell cell) 
-    {
+    private boolean isSafe(HexCell cell) {
 
         // TODO: implement this.
         return true;
@@ -79,8 +70,7 @@ public class King extends Piece {
      * 
      * @return bool true if king is save, else returns false
      */
-    public boolean willBeSafeWhenMoveOtherPiece(HexCell sqIsHere, HexCell sqWillBeThere) 
-    {
+    public boolean willBeSafeWhenMoveOtherPiece(HexCell from, HexCell to) {
 
         // TODO: implement this
         return false;

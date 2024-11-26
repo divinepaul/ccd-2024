@@ -15,54 +15,16 @@
 
 package jchess;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.logging.Level;
-import jchess.Player.colors;
-
-/**
- * Class responsible for server references: For running the server,
- * settings of the players, for clients references on the server
- * and references of observators
- */
-
 public class Server {
+    private static Server instance = null;
 
-    public static int port=4449;
-    public static boolean isRunning = false;
-    public Server()
-    {
-        if(!Server.isRunning) //run server if isn't running previous
-        {
-            runServer();
-            Server.isRunning = true;
+    private Server() {
+    }
+
+    public static Server getInstance() {
+        if (Server.instance == null) {
+            Server.instance = new Server();
         }
+        return Server.instance;
     }
-
-    /*
-     * Method with is checking is the server is running
-     * @return bool true if server is running, else false
-     */
-    public static boolean isRunning() //is server running?
-    {
-        return isRunning;
-    }
-
-    /*
-     * Method to starting a new server
-     * It's running a new game server
-     */
-
-    private static void runServer() 
-    {
-        // TODO: bring in jva sun server.
-    }
-
-
 }

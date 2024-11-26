@@ -11,8 +11,23 @@ public class HexCell {
         this.b = b;
         this.c = c;
     }
-    public boolean isEqual(HexCell cell){
-        return (this.a == cell.a ) && (this.b == cell.b) && (this.c == cell.c);
+
+    @Override
+    public boolean equals(Object object) {
+        if (object instanceof HexCell) {
+            HexCell cell = (HexCell) object;
+            return (this.a == cell.a) && (this.b == cell.b) && (this.c == cell.c);
+        }
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 17; // Start with a non-zero constant
+        hash = 31 * hash + a; // Multiply by a prime and add the field
+        hash = 31 * hash + b; // Repeat for each field
+        hash = 31 * hash + c;
+        return hash;
     }
 
     @Override
@@ -20,4 +35,3 @@ public class HexCell {
         return a + "-" + b + "-" + c;
     }
 }
-

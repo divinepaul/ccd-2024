@@ -25,7 +25,6 @@ import java.util.List;
 
 import java.util.stream.Collectors;
 
-
 /**
  * Class to represent chessboard. Chessboard is made from squares.
  * It is setting the squers of chessboard and sets the pieces(pawns)
@@ -33,14 +32,11 @@ import java.util.stream.Collectors;
  */
 public class Chessboard {
 
-    public final ArrayList<HexCell> cells = new ArrayList<HexCell>();
+    private final ArrayList<HexCell> cells = new ArrayList<HexCell>();
 
-    public final int size = 9;
-    public final int triSize;
+    private final int size = 9;
+    private final int triSize;
 
-    public static final int top = 0;
-    public static final int bottom = 7;
-    public HexCell activeHexCell;
     /**
      * Chessboard class constructor
      * 
@@ -54,6 +50,7 @@ public class Chessboard {
         for (int a = 0; a < triSize; a++) {
             for (int b = 0; b < triSize - a; b++) {
                 cells.add(new HexCell(a, b, triSize - a - b - 1));
+                System.out.println((new HexCell(a, b, triSize - a - b - 1).hashCode()));
             }
         }
 
@@ -83,10 +80,10 @@ public class Chessboard {
         return cells.stream().filter(cell -> cell.c == c).toList();
     }
 
-    public List<HexCell> getNeighbours(){
+    public List<HexCell> getNeighbours() {
         List<HexCell> neighbours = new ArrayList<HexCell>();
         // TODO: implement get neighbours
-        return  neighbours;
+        return neighbours;
     }
 
     @Override
@@ -97,9 +94,9 @@ public class Chessboard {
     /**
      * Method setPieces on begin of new game or loaded game
      * 
-     * @param places  string with pieces to set on chessboard
      * @param plWhite reference to white player
      * @param plBlack reference to black player
+     * @param plRed   reference to red player
      */
     public void setPieces(Player plWhite, Player plBlack, Player plRed) {
         this.setPieces4NewGame(plWhite, plBlack, plRed);
@@ -109,20 +106,17 @@ public class Chessboard {
      *
      */
     private void setPieces4NewGame(Player plWhite, Player plBlack, Player plRed) {
-
         // this.setFigures4NewGame(0, player, upsideDown);
         // this.setPawns4NewGame(1, player);
         // this.setFigures4NewGame(7, player1, upsideDown);
         // this.setPawns4NewGame(6, player1);
     }
 
-
     /**
      * method set Figures in row (and set Queen and King to right position)
      * 
-     * @param i          row where to set figures (Rook, Knight etc.)
-     * @param player     which is owner of pawns
-     * @param upsideDown if true white pieces will be on top of chessboard
+     * @param i      row where to set figures (Rook, Knight etc.)
+     * @param player which is owner of pawns
      */
     private void setFigures4NewGame(int i, Player player) {
         // TODO: implement.
@@ -148,8 +142,8 @@ public class Chessboard {
      * @return reference to searched cell
      */
     public HexCell getHexCell(int a, int b, int c) throws IllegalArgumentException {
-        for(HexCell cell: cells){
-            if(cell.a == a && cell.b == b && cell.c == c){
+        for (HexCell cell : cells) {
+            if (cell.a == a && cell.b == b && cell.c == c) {
                 return cell;
             }
         }
@@ -160,15 +154,12 @@ public class Chessboard {
         // TODO: implement
     }
 
-
     public void redo() {
         // TODO: implement
     }
 
-
     public void undo() {
         // TODO: implement
     }
-
 
 }

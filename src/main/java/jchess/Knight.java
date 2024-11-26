@@ -27,18 +27,10 @@ import java.util.ArrayList;
  */
 public class Knight extends Piece {
 
-    public static short value = 3;
-
     Knight(Chessboard chessboard, Player player) {
-        super(chessboard, player);// call initializer of super type: Piece
-        this.type = PieceType.KNIGHT;
+        super(chessboard, player, PieceType.KNIGHT);
     }
 
-    /**
-     * Annotation to superclass Piece changing pawns location
-     * 
-     * @return ArrayList with new possition of pawn
-     */
     @Override
     public ArrayList<HexCell> allMoves() {
         ArrayList<HexCell> list = new ArrayList<HexCell>();
@@ -46,8 +38,4 @@ public class Knight extends Piece {
         return list;
     }
 
-    @Override
-    public String getNotation() {
-        return "N";
-    }
 }

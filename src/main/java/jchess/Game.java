@@ -20,98 +20,104 @@
  */
 package jchess;
 
-import java.io.File;
-import java.io.BufferedReader;
-import java.io.FileWriter;
-import java.io.FileReader;
-import java.util.Calendar;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.ArrayList;
 
-/** Class responsible for the starts of new games, loading games,
+/**
+ * Class responsible for the starts of new games, loading games,
  * saving it, and for ending it.
  * This class is also responsible for appoing player with have
  * a move at the moment
  */
 public class Game {
 
-    public Settings settings;
-    public boolean blockedChessboard;
-    public Chessboard chessboard;
+    private Settings settings;
+    private Chessboard chessboard;
     private Player activePlayer;
-    public GameClock gameClock;
-    public Moves moves;
+    private GameClock gameClock;
+    private Moves moves;
 
-    Game()
-    {
+    Game(ArrayList<String> names, int time) {
         this.moves = new Moves(this);
-        settings = new Settings();
+        settings = new Settings(names, time, time > 0);
         chessboard = new Chessboard(this.settings, this.moves);
         gameClock = new GameClock(this);
-        this.blockedChessboard = false;
     }
 
-    /** Method to Start new game
+    public Settings getSettings() {
+        return this.settings;
+    }
+
+    public Chessboard getChessboard() {
+        return this.chessboard;
+    }
+
+    public GameClock getGameClock() {
+        return this.gameClock;
+    }
+
+    public Moves getMoves() {
+        return this.moves;
+    }
+
+    /**
+     * Method to Start new game
      *
      */
-    public void newGame()
-    {
+    public void newGame() {
+
         // TODO: implement the rest.
-        chessboard.setPieces(settings.playerWhite, settings.playerBlack, settings.playerRed);
-        activePlayer = settings.playerWhite;
+        chessboard.setPieces(settings.getPlayer(Color.WHITE), settings.getPlayer(Color.BLACK),
+                settings.getPlayer(Color.RED));
+        activePlayer = settings.getPlayer(Color.WHITE);
     }
 
-    /** Method to end game
-     *  @param message what to show player(s) at end of the game (for example "draw", "black wins" etc.)
+    /**
+     * Method to end game
+     * 
+     * @param message what to show player(s) at end of the game (for example "draw",
+     *                "black wins" etc.)
      */
-    public void endGame(String message)
-    {
-        this.blockedChessboard = true;
+    public void endGame(String message) {
         System.out.println(message);
     }
 
-    /** Method to swich active players after move
+    /**
+     * Method to swich active players after move
      */
-    public void switchActive()
-    {
-        if (activePlayer == settings.playerWhite) {
-            activePlayer = settings.playerBlack;
-        }
-        else if(activePlayer == settings.playerBlack){
-            activePlayer = settings.playerRed;
-        }
-        else {
-            activePlayer = settings.playerWhite;
+    public void switchActive() {
+        if (activePlayer == settings.getPlayer(Color.WHITE)) {
+            activePlayer = settings.getPlayer(Color.BLACK);
+        } else if (activePlayer == settings.getPlayer(Color.BLACK)) {
+            activePlayer = settings.getPlayer(Color.RED);
+        } else {
+            activePlayer = settings.getPlayer(Color.WHITE);
         }
 
         this.gameClock.switch_clocks();
     }
 
-    /** Method of getting accualy active player
-     *  @return  player The player which have a move
+    /**
+     * Method of getting accualy active player
+     * 
+     * @return player The player which have a move
      */
-    public Player getActivePlayer()
-    {
+    public Player getActivePlayer() {
         return this.activePlayer;
     }
 
-    /** Method to go to next move (checks if game is local/network etc.)
+    /**
+     * Method to go to next move (checks if game is local/network etc.)
      */
-    public void nextMove()
-    {
+    public void nextMove() {
         switchActive();
     }
 
-    public boolean undo()
-    {
+    public boolean undo() {
         // TODO: implement
         return true;
     }
-    
-    
-    
-    public boolean redo()
-    {
+
+    public boolean redo() {
         // TODO: implement
         return true;
     }

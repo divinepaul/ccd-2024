@@ -26,26 +26,17 @@ import java.util.ArrayList;
  * Class to represent a queen piece
  * Queen can move almost in every way:
  */
-public class Queen extends Piece
-{
+public class Queen extends Piece {
 
-
-    Queen(Chessboard chessboard, Player player)
-    {
-        super(chessboard, player);//call initializer of super type: Piece
-        this.type = PieceType.QUEEN;
+    Queen(Chessboard chessboard, Player player) {
+        super(chessboard, player, PieceType.QUEEN);
     }
 
     @Override
-    public ArrayList<HexCell> allMoves()
-    {
+    public ArrayList<HexCell> allMoves() {
         ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this 
+        // TODO: implment this
         return list;
     }
 
-    @Override
-    public String getNotation(){
-        return "Q";
-    }
 }

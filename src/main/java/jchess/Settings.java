@@ -20,42 +20,47 @@
  */
 package jchess;
 
-import java.io.Serializable;
-import java.util.Locale;
-import java.util.Locale;
-import java.util.PropertyResourceBundle;
-import java.util.ResourceBundle;
+import java.util.ArrayList;
 
-/** Class representings game settings available for the current player
+/**
+ * Class representings game settings available for the current player
  */
-public class Settings implements Serializable
-{
-    private static ResourceBundle loc = null;
-    public int timeForGame;
-    public boolean runningChat;
-    public boolean runningGameClock;
-    public boolean timeLimitSet;//tel us if player choose time 4 game or it's infinity
-    public boolean upsideDown;
-    public Player playerWhite;
-    public Player playerBlack;
-    public Player playerRed;
+public class Settings {
+    private final int timeForGame;
+    private final boolean runningGameClock;
+    private final boolean timeLimitSet;// tel us if player choose time 4 game or it's infinity
+    private Player playerWhite;
+    private Player playerBlack;
+    private Player playerRed;
 
     public boolean renderLabels = true;
 
-    public Settings()
-    {
-        //temporally
-        this.playerWhite = new Player(Player.colors.WHITE);
-        this.playerBlack = new Player(Player.colors.BLACK);
-        this.playerRed = new Player(Player.colors.RED);
+    public Settings(ArrayList<String> names, int timeForGame, boolean runningGameClock) {
+        // temporally
+        this.playerWhite = new Player(names.get(0), Color.WHITE);
+        this.playerBlack = new Player(names.get(1), Color.BLACK);
+        this.playerRed = new Player(names.get(2), Color.RED);
         this.timeLimitSet = false;
+        this.timeForGame = timeForGame;
+        this.runningGameClock = runningGameClock;
     }
 
-    /** Method to get game time set by player
-     *  @return timeFofGame int with how long the game will leasts
+    public Player getPlayer(Color color) {
+        if (color == Color.WHITE) {
+            return playerWhite;
+        } else if (color == Color.BLACK) {
+            return playerBlack;
+        } else {
+            return playerRed;
+        }
+    }
+
+    /**
+     * Method to get game time set by player
+     * 
+     * @return timeFofGame int with how long the game will leasts
      */
-    public int getTimeForGame()
-    {
+    public int getTimeForGame() {
         return this.timeForGame;
     }
 

@@ -20,151 +20,108 @@
  */
 package jchess;
 
+public class GameClock implements Runnable {
 
-public class GameClock implements Runnable
-{
-
-    public Clock clock1;
-    public Clock clock2;
-    public Clock clock3;
+    private Clock clock1;
+    private Clock clock2;
+    private Clock clock3;
     private Clock runningClock;
     private Settings settings;
     private Thread thread;
     private Game game;
 
-    GameClock(Game game)
-    {
+    GameClock(Game game) {
         super();
-        this.clock1 = new Clock();//white player clock
-        this.clock2 = new Clock();//black player clock
-        this.clock3 = new Clock();//black player clock
-        this.runningClock = this.clock1;//running/active clock
-        this.game = game;
-        this.settings = game.settings;
-
         int time = this.settings.getTimeForGame();
-
-        this.setTimes(time, time);
-        this.setPlayers(this.settings.playerBlack, this.settings.playerWhite, this.settings.playerRed);
+        this.clock1 = new Clock(time, this.settings.getPlayer(Color.WHITE));// white player clock
+        this.clock2 = new Clock(time, this.settings.getPlayer(Color.BLACK));// black player clock
+        this.clock3 = new Clock(time, this.settings.getPlayer(Color.RED));// red player clock
+        this.runningClock = this.clock1;// running/active clock
+        this.game = game;
+        this.settings = game.getSettings();
 
         this.thread = new Thread(this);
-        if (this.settings.timeLimitSet)
-        {
+        if (this.settings.getTimeForGame() > 0) {
             thread.start();
         }
     }
 
-    /** Method to init game clock
+    /**
+     * Method to init game clock
      */
-    public void start()
-    {
+    public void start() {
         this.thread.start();
     }
 
-    /** Method to stop game clock
+    /**
+     * Method to stop game clock
      */
-    public void stop()
-    {
+    public void stop() {
         this.runningClock = null;
 
-        try
-        {//block this thread
+        try {// block this thread
             this.thread.wait();
-        }
-        catch (java.lang.InterruptedException exc)
-        {
+        } catch (java.lang.InterruptedException exc) {
             System.out.println("Error blocking thread: " + exc);
-        }
-        catch (java.lang.IllegalMonitorStateException exc1)
-        {
+        } catch (java.lang.IllegalMonitorStateException exc1) {
             System.out.println("Error blocking thread: " + exc1);
         }
     }
 
-    /** Method of swiching the players clocks
+    /**
+     * Method of swiching the players clocks
      */
-    public void switch_clocks()
-    {
-        /*in documentation this method is called 'switch', but it's restricted name
-        to switch block (in pascal called "case") - this've to be repaired in documentation by Wąsu:P*/
-        if (this.runningClock == this.clock1)
-        {
+    public void switch_clocks() {
+        /*
+         * in documentation this method is called 'switch', but it's restricted name
+         * to switch block (in pascal called "case") - this've to be repaired in
+         * documentation by Wąsu:P
+         */
+        if (this.runningClock == this.clock1) {
             this.runningClock = this.clock2;
-        }
-        else
-        {
+        } else {
             this.runningClock = this.clock1;
         }
     }
 
-    public void setTimes(int t1, int t2)
-    {
-        /*rather in chess game players got the same time 4 game, so why in documentation
-         * this method've 2 parameters ? */
-        this.clock1.init(t1);
-        this.clock2.init(t2);
-    }
-
-    /** Method with is setting the players clocks
-     * @param p1 Capt player information
-     * @param p2 Capt player information
+    /**
+     * Method with is running the time on clock
      */
-    private void setPlayers(Player p1, Player p2, Player p3)
-    {
-        this.clock1.setPlayer(p1);
-        this.clock2.setPlayer(p2);
-        this.clock3.setPlayer(p3);
-    }
-
-    /** Method with is running the time on clock
-     */
-    public void run()
-    {
-        while (true)
-        {
-            if (this.runningClock != null)
-            {
-                if (this.runningClock.decrement())
-                {
-                    try
-                    {
+    public void run() {
+        while (true) {
+            if (this.runningClock != null) {
+                if (this.runningClock.decrement()) {
+                    try {
                         thread.sleep(1000);
-                    }
-                    catch (InterruptedException e)
-                    {
+                    } catch (InterruptedException e) {
                         System.out.println("Some error in gameClock thread: " + e);
                     }
-                    //if(this.game.blockedChessboard)
-                    //  this.game.blockedChessboard = false;
+                    // if(this.game.blockedChessboard)
+                    // this.game.blockedChessboard = false;
                 }
-                if (this.runningClock != null && this.runningClock.get_left_time() == 0)
-                {
+                if (this.runningClock != null && this.runningClock.get_left_time() == 0) {
                     this.timeOver();
                 }
             }
         }
     }
 
-    /** Method of checking is the time of the game is not over
+    /**
+     * Method of checking is the time of the game is not over
      */
-    private void timeOver()
-    {
+    private void timeOver() {
+        // TODO: implement this properly.
         String color = new String();
-        if (this.clock1.get_left_time() == 0)
-        {//Check which player win
-            color = this.clock2.getPlayer().color.toString();
-        }
-        else if (this.clock2.get_left_time() == 0)
-        {
-            color = this.clock1.getPlayer().color.toString();
-        }
-        else
-        {//if called in wrong moment
+        if (this.clock1.get_left_time() == 0) {// Check which player win
+            color = this.clock2.getPlayer().getColor().toString();
+        } else if (this.clock2.get_left_time() == 0) {
+            color = this.clock1.getPlayer().getColor().toString();
+        } else {// if called in wrong moment
             System.out.println("Time over called when player got time 2 play");
         }
         this.game.endGame("Time is over! " + color + " player win the game.");
         this.stop();
 
-        //JOptionPane.showMessageDialog(this, "koniec czasu");
+        // JOptionPane.showMessageDialog(this, "koniec czasu");
     }
 }
