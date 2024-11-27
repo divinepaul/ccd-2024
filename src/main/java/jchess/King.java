@@ -56,7 +56,7 @@ public class King extends Piece {
     /**
      * Method to check is the king is checked by an opponent
      * 
-     * @param s Squere where is a king
+     * @param cell Cell where is a king
      * @return bool true if king is save, else returns false
      */
     private boolean isSafe(HexCell cell) {

@@ -43,9 +43,4 @@ public class Bishop extends Piece {
         return list;
     }
 
-    @Override
-    public String getNotation() {
-        return "B";
-    }
-
 }
