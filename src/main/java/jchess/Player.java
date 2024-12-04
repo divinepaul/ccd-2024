@@ -21,63 +21,53 @@
 package jchess;
 
 import java.io.Serializable;
-
+import java.util.Objects;
 
 /**
  * Class representing the player in the game
  */
-public class Player implements Serializable
-{
+public class Player implements Serializable {
+    private final String name;
+    private final Color color;
 
-    String name;
-
-    enum colors
-    {
-
-        white, black
-    }
-    colors color;
-
-    public enum playerTypes
-    {
-
-        localUser, networkUser, computer
-    }
-    public playerTypes playerType;
     boolean goDown;
 
-    public Player()
-    {
-    }
-
-    public Player(String name, String color)
-    {
+    public Player(String name, Color color) {
         this.name = name;
-        this.color = colors.valueOf(color);
-        this.goDown = false;
+        this.color = color;
     }
 
-    /** Method setting the players name
-     *  @param name name of player
+    /**
+     * Method getting the players name
+     * 
+     * @return name of player
      */
-    public void setName(String name)
-    {
-        this.name = name;
-    }
-
-    /** Method getting the players name
-     *  @return name of player
-     */
-    String getName()
-    {
+    String getName() {
         return this.name;
     }
 
-    /** Method setting the players type
-     *  @param type type of player - enumerate
+    /**
+     * Method for getting the color of the player.
+     * 
+     * @return the color of the player
      */
-    public void setType(playerTypes type)
-    {
-        this.playerType = type;
+    Color getColor() {
+        return this.color;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        Player player = (Player) o;
+        return Objects.equals(name, player.name) && color == player.color;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, color);
+    }
+
 }
