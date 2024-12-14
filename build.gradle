@@ -13,6 +13,8 @@ repositories {
 dependencies {
     // web server dependencies
     compileOnly('jakarta.platform:jakarta.jakartaee-api:11.0.0-M4')
+    compileOnly group: 'org.jboss.logging', name: 'jboss-logging-annotations', version: '3.0.3.Final'
+
 
     // json (de)serialization
     implementation group: 'com.google.code.gson', name: 'gson', version: '2.10.1'

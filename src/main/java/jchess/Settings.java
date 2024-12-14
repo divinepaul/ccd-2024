@@ -20,7 +20,9 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import jchess.core.CoreUser;
+
+import java.util.List;
 
 /**
  * Class representings game settings available for the current player
@@ -35,7 +37,7 @@ public class Settings {
 
     public boolean renderLabels = true;
 
-    public Settings(ArrayList<String> names, int timeForGame, boolean runningGameClock) {
+    public Settings(final List<CoreUser> names, final int timeForGame, final boolean runningGameClock) {
         // temporally
         this.playerWhite = new Player(names.get(0), Color.WHITE);
         this.playerBlack = new Player(names.get(1), Color.BLACK);

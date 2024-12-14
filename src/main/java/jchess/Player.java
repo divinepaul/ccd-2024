@@ -20,6 +20,8 @@
  */
 package jchess;
 
+import jchess.core.CoreUser;
+
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -27,31 +29,21 @@ import java.util.Objects;
  * Class representing the player in the game
  */
 public class Player implements Serializable {
-    private final String name;
+    private final CoreUser user;
     private final Color color;
 
     boolean goDown;
 
-    public Player(String name, Color color) {
-        this.name = name;
+    public Player(final CoreUser user, final Color color) {
+        this.user = user;
         this.color = color;
     }
 
-    /**
-     * Method getting the players name
-     * 
-     * @return name of player
-     */
-    String getName() {
-        return this.name;
+    public CoreUser getUser() {
+        return this.user;
     }
 
-    /**
-     * Method for getting the color of the player.
-     * 
-     * @return the color of the player
-     */
-    Color getColor() {
+    public Color getColor() {
         return this.color;
     }
 
@@ -59,15 +51,15 @@ public class Player implements Serializable {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (o == null || getClass() != o.getClass())
+        if (!(o instanceof final Player player))
             return false;
-        Player player = (Player) o;
-        return Objects.equals(name, player.name) && color == player.color;
+
+        return Objects.equals(this.user, player.user) && this.color == player.color;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, color);
+        return Objects.hash(this.user, this.color);
     }
 
 }

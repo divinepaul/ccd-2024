@@ -9,6 +9,8 @@ import jchess.communication.in.AuthAction;
 import jchess.communication.out.JsonSerializable;
 import jchess.core.CoreModel;
 
+import java.math.BigInteger;
+
 /**
  * This class defines the root of the API and is required for the EE framework to register the REST services.
  */
@@ -32,5 +34,13 @@ public class RootService extends Application {
         return Response.ok(serializable.jsonEncode())
                 .type(MediaType.APPLICATION_JSON)
                 .build();
+    }
+
+    public static Result<BigInteger> parseId(final String id, final HttpError error) {
+        try {
+            return new Result<>(new BigInteger(id));
+        } catch (final NumberFormatException e) {
+            return new Result<>(error);
+        }
     }
 }

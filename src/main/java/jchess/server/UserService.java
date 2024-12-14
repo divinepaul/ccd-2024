@@ -1,9 +1,7 @@
 package jchess.server;
 
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jchess.communication.in.JsonDeserializable;
 import jchess.communication.in.UserCreationAction;
@@ -34,6 +32,7 @@ public class UserService {
      * @see CommUser expected JSON (out)
      */
     @GET
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("{id}")
     public Response getUser(final @PathParam("id") String id) {
         try {
@@ -62,6 +61,8 @@ public class UserService {
      * @see CommAuthUser expected JSON (out)
      */
     @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     @Path("create")
     public Response createUser(final String data) {
         return JsonDeserializable.deserialize(data, UserCreationAction.class)

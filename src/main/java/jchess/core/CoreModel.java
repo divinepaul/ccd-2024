@@ -12,6 +12,8 @@ public class CoreModel {
 
     private final CoreContainer<CoreLobby> lobbies = new CoreContainer<>();
 
+    private final CoreContainer<CoreGame> games = new CoreContainer<>();
+
     private CoreModel() {
         // nothing to do
     }
@@ -28,6 +30,10 @@ public class CoreModel {
         return lobbies.get(id);
     }
 
+    public Optional<CoreGame> getGame(final BigInteger id) {
+        return games.get(id);
+    }
+
     public Optional<CoreUser> findUser(final String username) {
         return users.find(user -> user.getUsername().equals(username));
     }
@@ -42,6 +48,14 @@ public class CoreModel {
 
     public boolean addLobby(final CoreLobby lobby) {
         return lobbies.add(lobby);
+    }
+
+    public boolean addGame(final CoreGame game) {
+        return games.add(game);
+    }
+
+    public boolean removeLobby(final CoreLobby lobby) {
+        return lobbies.remove(lobby);
     }
 
     static class CoreContainer<T extends CoreObject> {
@@ -61,6 +75,10 @@ public class CoreModel {
             }
             coreObjects.put(object.getId(), object);
             return true;
+        }
+
+        boolean remove(final T object) {
+            return this.coreObjects.remove(object.getId()) != null;
         }
     }
 }

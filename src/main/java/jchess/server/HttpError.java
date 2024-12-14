@@ -11,13 +11,16 @@ public enum HttpError {
     // lobby responses
     LOBBY_NOT_FOUND(Response.Status.NOT_FOUND),
     LOBBY_ALREADY_EXISTS(Response.Status.BAD_REQUEST, "A lobby with the same name already exists."),
+    LOBBY_FULL(Response.Status.BAD_REQUEST, "The lobby is already full."),
+    NOT_THE_OWNER(Response.Status.UNAUTHORIZED, "This action requires the user to be the owner of the lobby."),
+    LOBBY_NOT_FULL(Response.Status.BAD_REQUEST, "The lobby is not full yet."),
     // general
     AUTHENTICATION_FAILED(Response.Status.UNAUTHORIZED),
-    BAD_JSON_SYNTAX(Response.Status.BAD_REQUEST, "The provided body cannot be parsed as JSON."),
+    BAD_JSON_SYNTAX(Response.Status.BAD_REQUEST, "The provided body cannot be parsed as JSON or is missing required fields."),
     MISSING_JSON_VALUE(Response.Status.BAD_REQUEST, "The provided body is a valid JSON but is missing a required field.");
 
-    private final Response.Status status;
-    private final String message;
+    public final Response.Status status;
+    public final String message;
 
     HttpError(final Response.Status status) {
         this(status, "");
@@ -25,7 +28,7 @@ public enum HttpError {
 
     HttpError(final Response.Status status, final String message) {
         this.status = status;
-        this.message = HttpError.createErrorJson(message);
+        this.message = createErrorJson(message);
     }
 
     public Response newResponse() {
@@ -35,7 +38,7 @@ public enum HttpError {
                 .build();
     }
 
-    private static String createErrorJson(final String reason) {
-        return Json.createObjectBuilder().add("reason", reason).build().toString();
+    public static String createErrorJson(final String message) {
+        return Json.createObjectBuilder().add("reason", message).build().toString();
     }
 }

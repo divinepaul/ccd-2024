@@ -30,15 +30,15 @@ public class GameClock implements Runnable {
     private Thread thread;
     private Game game;
 
-    GameClock(Game game) {
+    GameClock(final Game game) {
         super();
-        int time = this.settings.getTimeForGame();
+        this.settings = game.getSettings();
+        final int time = this.settings.getTimeForGame();
         this.clock1 = new Clock(time, this.settings.getPlayer(Color.WHITE));// white player clock
         this.clock2 = new Clock(time, this.settings.getPlayer(Color.BLACK));// black player clock
         this.clock3 = new Clock(time, this.settings.getPlayer(Color.RED));// red player clock
         this.runningClock = this.clock1;// running/active clock
         this.game = game;
-        this.settings = game.getSettings();
 
         this.thread = new Thread(this);
         if (this.settings.getTimeForGame() > 0) {

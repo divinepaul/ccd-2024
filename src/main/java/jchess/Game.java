@@ -20,7 +20,9 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import jchess.core.CoreUser;
+
+import java.util.List;
 
 /**
  * Class responsible for the starts of new games, loading games,
@@ -36,9 +38,10 @@ public class Game {
     private GameClock gameClock;
     private Moves moves;
 
-    Game(ArrayList<String> names, int time) {
+    public Game(final List<CoreUser> users, final int time) {
         this.moves = new Moves(this);
-        settings = new Settings(names, time, time > 0);
+        settings = new Settings(users, time, time > 0);
+        this.activePlayer = this.settings.getPlayer(Color.WHITE);
         chessboard = new Chessboard(this.settings, this.moves);
         gameClock = new GameClock(this);
     }
