@@ -1,6 +1,7 @@
 package jchess.server;
 
 import jakarta.websocket.CloseReason;
+import jakarta.websocket.OnClose;
 import jakarta.websocket.OnOpen;
 import jakarta.websocket.Session;
 import jakarta.websocket.server.PathParam;
@@ -16,7 +17,7 @@ import java.io.IOException;
 public class LobbySocket {
     @OnOpen
     public void onOpen(final Session session, @PathParam("id") final String id) {
-        Logging.logIncoming("/socket/lobby/" + id + " (websocket opened)");
+        Logging.logIncoming("WS OPENED /socket/lobby/" + id);
 
         final Result<CoreLobby> result = RootService.parseId(id, HttpError.LOBBY_NOT_FOUND)
                 .map(lobbyId -> CoreModel.getModel().getLobby(lobbyId))
@@ -31,7 +32,14 @@ public class LobbySocket {
         }
     }
 
+    @OnClose
+    public void onClosed(final Session session, @PathParam("id") final String id) {
+        Logging.logIncoming("WS CLOSED /socket/lobby/" + id);
+    }
+
     public static void multicast(final CoreLobby lobby, final SocketMessage json) {
+        Logging.logOutgoing("WS SEND MSG /socket/lobby/" + lobby.getId() + ": " + json.jsonEncode());
+
         for (final Session session : lobby.getSessions()) {
             session.getAsyncRemote().sendText(json.jsonEncode());
         }

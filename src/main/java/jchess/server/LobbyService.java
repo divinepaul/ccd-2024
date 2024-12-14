@@ -47,7 +47,7 @@ public class LobbyService {
     @Produces(MediaType.APPLICATION_JSON)
     @Path("create")
     public Response createLobby(final String data) {
-        Logging.logIncoming(data);
+        Logging.logIncoming("POST /api/lobby/create: " + data);
 
         return JsonDeserializable.deserialize(data, LobbyCreationAction.class)
                 .flatMap(RootService::authenticate)
@@ -85,7 +85,7 @@ public class LobbyService {
     @Produces(MediaType.APPLICATION_JSON)
     @Path("join")
     public Response joinLobby(final String data) {
-        Logging.logIncoming(data);
+        Logging.logIncoming("POST /api/lobby/join: " + data);
 
         return JsonDeserializable.deserialize(data, LobbyJoinAction.class)
                 .flatMap(RootService::authenticate)
@@ -127,7 +127,7 @@ public class LobbyService {
     @Produces(MediaType.APPLICATION_JSON)
     @Path("start")
     public Response startGame(final String data) {
-        Logging.logIncoming(data);
+        Logging.logIncoming("POST /api/lobby/start: " + data);
 
         return JsonDeserializable.deserialize(data, LobbyStartAction.class)
                 .flatMap(RootService::authenticate)

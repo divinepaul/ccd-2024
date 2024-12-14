@@ -3,6 +3,7 @@ package jchess.server;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jchess.Logging;
 import jchess.communication.in.JsonDeserializable;
 import jchess.communication.in.UserCreationAction;
 import jchess.communication.out.CommAuthUser;
@@ -35,6 +36,8 @@ public class UserService {
     @Produces(MediaType.APPLICATION_JSON)
     @Path("{id}")
     public Response getUser(final @PathParam("id") String id) {
+        Logging.logIncoming("GET /api/user/" + id);
+
         try {
             final BigInteger userId = BigInteger.valueOf(Long.parseLong(id));
             return CoreModel.getModel()
@@ -65,6 +68,8 @@ public class UserService {
     @Produces(MediaType.APPLICATION_JSON)
     @Path("create")
     public Response createUser(final String data) {
+        Logging.logIncoming("POST /api/user/create: " + data);
+
         return JsonDeserializable.deserialize(data, UserCreationAction.class)
                 .flatMap(action -> {
                     if (CoreModel.getModel().findUser(action.getUserName()).isPresent()) {

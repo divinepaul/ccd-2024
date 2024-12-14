@@ -1,6 +1,5 @@
 package jchess;
 
-import jchess.communication.out.JsonSerializable;
 import org.jboss.logging.Logger;
 
 public class Logging {
@@ -10,7 +9,7 @@ public class Logging {
         LOGGER.infof("IN: %s", message);
     }
 
-    public static void logOutgoing(final JsonSerializable json) {
-        LOGGER.infof("OUT: %s", json.jsonEncode());
+    public static void logOutgoing(final String message) {
+        LOGGER.infof("OUT: %s", message);
     }
 }
