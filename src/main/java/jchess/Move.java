@@ -18,22 +18,20 @@
  */
 package jchess;
 
-import jchess.Moves.castling;
+class Move {
 
-class Move
-{
+    private final HexCell from;
+    private final HexCell to;
+    private final Piece movedPiece;
+    private final Piece takenPiece;
+    private final Piece promotedTo;
+    private final boolean wasEnPassant;
+    private final Castling castlingMove;
+    private final Player player;
 
-    protected Square from = null;
-    protected Square to = null;
-    protected Piece movedPiece = null;
-    protected Piece takenPiece = null;
-    protected Piece promotedTo = null;
-    protected boolean wasEnPassant = false;
-    protected castling castlingMove = castling.none;
-    protected boolean wasPawnTwoFieldsMove = false;
-
-    Move(Square from, Square to, Piece movedPiece, Piece takenPiece, castling castlingMove, boolean wasEnPassant, Piece promotedPiece)
-    {
+    Move(Player player, HexCell from, HexCell to, Piece movedPiece, Piece takenPiece, Castling castlingMove,
+            boolean wasEnPassant, Piece promotedPiece) {
+        this.player = player;
         this.from = from;
         this.to = to;
 
@@ -43,53 +41,49 @@ class Move
         this.castlingMove = castlingMove;
         this.wasEnPassant = wasEnPassant;
 
-        if (movedPiece.name.equals("Pawn") && Math.abs(to.pozY - from.pozY) == 2)
-        {
-            this.wasPawnTwoFieldsMove = true;
-        }
-        else if (movedPiece.name.equals("Pawn") && to.pozY == Chessboard.bottom || to.pozY == Chessboard.top && promotedPiece != null)
-        {
-            this.promotedTo = promotedPiece;
-        }
+        // TODO: check promotions,
+        // if (movedPiece.name.equals("Pawn") && to.pozY == Chessboard.bottom || to.pozY
+        // == Chessboard.top && promotedPiece != null)
+        // {
+        this.promotedTo = promotedPiece;
+        // }
     }
 
-    public Square getFrom()
-    {
+    public Player getPlayer() {
+        return this.player;
+    }
+
+    public HexCell getFrom() {
         return this.from;
     }
 
-    public Square getTo()
-    {
+    public HexCell getTo() {
         return this.to;
     }
 
-    public Piece getMovedPiece()
-    {
+    public Piece getMovedPiece() {
         return this.movedPiece;
     }
 
-    public Piece getTakenPiece()
-    {
+    public Piece getTakenPiece() {
         return this.takenPiece;
     }
 
-    public boolean wasEnPassant()
-    {
+    public boolean wasEnPassant() {
         return this.wasEnPassant;
     }
 
-    public boolean wasPawnTwoFieldsMove()
-    {
-        return this.wasPawnTwoFieldsMove;
-    }
-
-    public castling getCastlingMove()
-    {
+    public Castling getCastlingMove() {
         return this.castlingMove;
     }
 
-    public Piece getPromotedPiece()
-    {
+    public Piece getPromotedPiece() {
         return this.promotedTo;
+    }
+
+    @Override
+    public String toString() {
+        // TODO: generate correct move notiations
+        return this.movedPiece.getPosition() + this.movedPiece.getCell().toString();
     }
 }
