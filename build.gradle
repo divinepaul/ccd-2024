@@ -28,6 +28,8 @@ dependencies {
 sourceSets {
     main {
         java {
+            sourceCompatibility = JavaVersion.VERSION_21
+            targetCompatibility = JavaVersion.VERSION_21
             srcDirs("src/main/java")
         }
         output.resourcesDir="build/classes/java/main"
