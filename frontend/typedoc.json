@@ -1,0 +1,11 @@
+{
+  "entryPoints": ["src/**/*.tsx"],
+  "out": "docs",
+  "exclude": ["**/*.test.tsx", "**/__tests__/**", "node_modules"],
+  "includeVersion": true,
+  "excludeExternals": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "tsconfig": "./tsconfig.json",
+  "theme": "default"
+}
