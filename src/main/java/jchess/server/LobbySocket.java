@@ -11,10 +11,8 @@ import jchess.communication.out.SocketMessage;
 import jchess.core.CoreLobby;
 import jchess.core.CoreModel;
 
-import java.io.IOException;
-
 @ServerEndpoint("/socket/lobby/{id}")
-public class LobbySocket {
+public class LobbySocket extends Websocket {
     @OnOpen
     public void onOpen(final Session session, @PathParam("id") final String id) {
         Logging.logIncoming("WS OPENED /socket/lobby/" + id);
@@ -28,7 +26,7 @@ public class LobbySocket {
                 });
 
         if (!result.isOk()) {
-            close(session, new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, result.getError().message));
+            this.close(session, new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, result.getError().message));
         }
     }
 
@@ -42,14 +40,6 @@ public class LobbySocket {
 
         for (final Session session : lobby.getSessions()) {
             session.getAsyncRemote().sendText(json.jsonEncode());
-        }
-    }
-
-    private static void close(final Session session, final CloseReason reason) {
-        try {
-            session.close(reason);
-        } catch (final IOException e) {
-            // TODO: log this
         }
     }
 }
