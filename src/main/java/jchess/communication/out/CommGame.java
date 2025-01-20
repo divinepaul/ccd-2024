@@ -16,6 +16,8 @@ import java.util.List;
  *     "occupiedCells": "CommCell[]"
  * }
  *}
+ *
+ * @see CommCell
  */
 public class CommGame extends CommObject {
     private final List<BigInteger> userIds;
