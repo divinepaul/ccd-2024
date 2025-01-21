@@ -1,25 +1,36 @@
 package jchess.communication.out;
 
+import jchess.communication.bidirectional.CellPosition;
+
 import java.util.List;
 
 /**
  * Serialization type for JSON:
  * {@snippet lang = JSON:
  * {
- *     "possibleMoves": "CommMovementTargets[]"
+ *     "origin": "CellPosition",
+ *     "targets": "CellPosition[]"
  * }
  *}
  *
- * @see CommMovementTargets
+ * @see CellPosition
  */
-public class CommPossibleMoves {
-    private final List<CommMovementTargets> possibleMoves;
+public class CommPossibleMoves implements JsonSerializable {
+    private final CellPosition origin;
+    private final List<CellPosition> targets;
 
-    public CommPossibleMoves(final List<CommMovementTargets> possibleMoves) {
-        this.possibleMoves = possibleMoves;
+    public CommPossibleMoves(final CellPosition origin, final List<CellPosition> targets) {
+        this.origin = new CellPosition(origin.getA(), origin.getB(), origin.getC());
+        this.targets = targets.stream()
+                .map(hc -> new CellPosition(hc.getA(), hc.getB(), hc.getC()))
+                .toList();
     }
 
-    public List<CommMovementTargets> getPossibleMoves() {
-        return this.possibleMoves;
+    public CellPosition getOrigin() {
+        return this.origin;
+    }
+
+    public List<CellPosition> getTargets() {
+        return this.targets;
     }
 }

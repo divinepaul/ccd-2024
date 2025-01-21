@@ -5,14 +5,17 @@ import jchess.core.CoreUser;
 
 import java.math.BigInteger;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Serialization type for JSON:
  * {@snippet lang = JSON:
  * {
  *     "id": "number",
- *     "users": "number[]",
- *     "activeUser": "number",
+ *     "userIdWhite": "number",
+ *     "userIdBlack": "number",
+ *     "userIdRed": "number",
+ *     "activeUserId": "number",
  *     "occupiedCells": "CommCell[]"
  * }
  *}
@@ -20,24 +23,42 @@ import java.util.List;
  * @see CommCell
  */
 public class CommGame extends CommObject {
-    private final List<BigInteger> userIds;
+    private final BigInteger userIdWhite;
+    private final BigInteger userIdBlack;
+    private final BigInteger userIdRed;
     private final BigInteger activeUserId;
     private final List<CommCell> occupiedCells;
 
     public CommGame(final CoreGame coreGame) {
         super(coreGame);
-        this.userIds = coreGame.getUsers().stream().map(CoreUser::getId).toList();
+
+        this.userIdWhite = coreGame.getUserWhite().getId();
+        this.userIdBlack = coreGame.getUserBlack().getId();
+        this.userIdRed = coreGame.getUserRed().getId();
         this.activeUserId = coreGame.getActiveUser().getId();
-        // TODO 2nd milestone: this is just a placeholder for the 1st milestone as the actual game still needs to be implemented
-        this.occupiedCells = List.of(
-                new CommCell(5, 14, 5, CommPieceType.KING, this.userIds.get(0)),
-                new CommCell(5, 5, 14, CommPieceType.KING, this.userIds.get(1)),
-                new CommCell(14, 5, 5, CommPieceType.KING, this.userIds.get(2))
-        );
+
+        this.occupiedCells = coreGame.getGame().getChessboard().getCells().stream()
+                .filter(cell -> cell.getPiece().isPresent())
+                .flatMap(cell -> {
+                    final CoreUser user = cell.getPiece().get().getPlayer().getUser();
+                    final Optional<CommPieceType> piece = CommPieceType.fromPieceType(cell.getPiece().get().getType());
+
+                    return piece.map(commPieceType -> new CommCell(cell, new CommPiece(user, commPieceType)))
+                            .stream();
+                })
+                .toList();
     }
 
-    public List<BigInteger> getUserIds() {
-        return this.userIds;
+    public BigInteger getUserIdWhite() {
+        return userIdWhite;
+    }
+
+    public BigInteger getUserIdBlack() {
+        return userIdBlack;
+    }
+
+    public BigInteger getUserIdRed() {
+        return userIdRed;
     }
 
     public BigInteger getActiveUserId() {

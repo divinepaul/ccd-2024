@@ -22,7 +22,6 @@ package jchess;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import java.util.stream.Collectors;
 
 /**
@@ -32,7 +31,7 @@ import java.util.stream.Collectors;
  */
 public class Chessboard {
 
-    private final ArrayList<HexCell> cells = new ArrayList<HexCell>();
+    private final List<HexCell> cells = new ArrayList<>();
 
     private final int size = 9;
     private final int triSize;
@@ -43,17 +42,19 @@ public class Chessboard {
      * @param settings      reference to Settings class object for this chessboard
      * @param moves_history reference to Moves class object for this chessboard
      */
-    public Chessboard(Settings settings, Moves moves_history) {
+    public Chessboard(final Settings settings, final Moves moves_history) {
         this.triSize = 3 * size - 2;
 
         // generate all cells
         for (int a = 0; a < triSize; a++) {
             for (int b = 0; b < triSize - a; b++) {
-                cells.add(new HexCell(a, b, triSize - a - b - 1));
-                System.out.println((new HexCell(a, b, triSize - a - b - 1).hashCode()));
+                final int c = triSize - a - b - 1;
+
+                if (isInBounds(a) && isInBounds(b) && isInBounds(c)) {
+                    cells.add(new HexCell(a, b, c));
+                }
             }
         }
-
     }
 
     public int getSize() {
@@ -68,27 +69,27 @@ public class Chessboard {
         return cells;
     }
 
-    List<HexCell> getRowA(int a) {
-        return cells.stream().filter(cell -> cell.a == a).toList();
+    List<HexCell> getRowA(final int a) {
+        return cells.stream().filter(cell -> cell.getA() == a).toList();
     }
 
-    List<HexCell> getRowB(int b) {
-        return cells.stream().filter(cell -> cell.b == b).toList();
+    List<HexCell> getRowB(final int b) {
+        return cells.stream().filter(cell -> cell.getB() == b).toList();
     }
 
-    List<HexCell> getRowC(int c) {
-        return cells.stream().filter(cell -> cell.c == c).toList();
+    List<HexCell> getRowC(final int c) {
+        return cells.stream().filter(cell -> cell.getC() == c).toList();
     }
 
-    public List<HexCell> getNeighbours() {
-        List<HexCell> neighbours = new ArrayList<HexCell>();
-        // TODO: implement get neighbours
-        return neighbours;
+    public List<HexCell> getNeighbours(final HexCell cell) {
+        return this.cells.stream()
+                .filter(cell::isNeighbour)
+                .toList();
     }
 
     @Override
     public String toString() {
-        return this.cells.stream().map(c -> "(" + c.a + "|" + c.b + "|" + c.c + ")").collect(Collectors.joining(", "));
+        return this.cells.stream().map(c -> "(" + c.getA() + "|" + c.getB() + "|" + c.getC() + ")").collect(Collectors.joining(", "));
     }
 
     /**
@@ -141,25 +142,16 @@ public class Chessboard {
      * @param c c position on chessboard
      * @return reference to searched cell
      */
-    public HexCell getHexCell(int a, int b, int c) throws IllegalArgumentException {
+    public HexCell getHexCell(final int a, final int b, final int c) throws IllegalArgumentException {
         for (HexCell cell : cells) {
-            if (cell.a == a && cell.b == b && cell.c == c) {
+            if (cell.getA() == a && cell.getB() == b && cell.getC() == c) {
                 return cell;
             }
         }
         throw new IllegalArgumentException("invalid a,b,c cordinates");
     }
 
-    public void move(HexCell begin, HexCell end) {
-        // TODO: implement
+    private boolean isInBounds(final int index) {
+        return index >= 0 && index < (2 * this.size - 2);
     }
-
-    public void redo() {
-        // TODO: implement
-    }
-
-    public void undo() {
-        // TODO: implement
-    }
-
 }

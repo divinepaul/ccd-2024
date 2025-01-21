@@ -6,7 +6,10 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jchess.Game;
+import jchess.King;
 import jchess.Logging;
+import jchess.Pawn;
 import jchess.communication.in.JsonDeserializable;
 import jchess.communication.in.LobbyCreationAction;
 import jchess.communication.in.LobbyJoinAction;
@@ -136,14 +139,31 @@ public class LobbyService {
                 .test(lobby -> lobby.getUsers().size() == 3, HttpError.LOBBY_NOT_FULL)
                 .map(lobby -> {
                     final CoreGame game = new CoreGame(lobby);
+                    initGame(game.getGame());
                     CoreModel.getModel().addGame(game);
                     CoreModel.getModel().removeLobby(lobby);
 
                     final CommGame commGame = new CommGame(game);
-                    LobbySocket.multicast(lobby, new SocketMessage(commGame));
-
+                    lobby.getSessions().forEach(session -> {
+                        try {
+                            session.close();
+                        } catch (final Exception e) {
+                            // TODO log
+                        }
+                    });
                     return commGame;
                 })
                 .toResponse(RootService::ok);
+    }
+
+    // TODO remove this once the actual game is done on the backend
+    void initGame(final Game game) {
+        game.getChessboard().getHexCell(4, 4, 16).setPiece(new King(game.getChessboard(), game.getPlayerWhite()));
+        game.getChessboard().getHexCell(4, 16, 4).setPiece(new King(game.getChessboard(), game.getPlayerBlack()));
+        game.getChessboard().getHexCell(16, 4, 4).setPiece(new King(game.getChessboard(), game.getPlayerRed()));
+
+        game.getChessboard().getHexCell(15, 5, 4).setPiece(new Pawn(game.getChessboard(), game.getPlayerWhite()));
+        game.getChessboard().getHexCell(4, 15, 5).setPiece(new Pawn(game.getChessboard(), game.getPlayerBlack()));
+        game.getChessboard().getHexCell(5, 4, 15).setPiece(new Pawn(game.getChessboard(), game.getPlayerRed()));
     }
 }

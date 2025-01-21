@@ -24,7 +24,7 @@ import java.util.ArrayList;
 
 public class King extends Piece {
 
-    King(Chessboard chessboard, Player player) {
+    public King(final Chessboard chessboard, final Player player) {
         super(chessboard, player, PieceType.KING);
     }
 

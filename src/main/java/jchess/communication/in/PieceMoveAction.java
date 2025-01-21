@@ -1,5 +1,7 @@
 package jchess.communication.in;
 
+import jchess.communication.bidirectional.CellPosition;
+
 import java.math.BigInteger;
 
 /**

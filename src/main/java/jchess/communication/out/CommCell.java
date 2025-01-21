@@ -1,6 +1,6 @@
 package jchess.communication.out;
 
-import java.math.BigInteger;
+import jchess.HexCell;
 
 /**
  * Serialization type for JSON:
@@ -18,16 +18,13 @@ public class CommCell implements JsonSerializable {
     private final int a;
     private final int b;
     private final int c;
-    private final CommPieceType piece;
-    private final BigInteger userId;
+    private final CommPiece piece;
 
-    // TODO 2nd milestone: a lot of parameters, maybe wrap the coordinates in a class/record
-    CommCell(final int a, final int b, final int c, final CommPieceType piece, final BigInteger userId) {
-        this.a = a;
-        this.b = b;
-        this.c = c;
+    CommCell(final HexCell cell, final CommPiece piece) {
+        this.a = cell.getA();
+        this.b = cell.getB();
+        this.c = cell.getC();
         this.piece = piece;
-        this.userId = userId;
     }
 
     public int getA() {
@@ -42,11 +39,7 @@ public class CommCell implements JsonSerializable {
         return this.c;
     }
 
-    public CommPieceType getPiece() {
+    public CommPiece getPiece() {
         return this.piece;
-    }
-
-    public BigInteger getUserId() {
-        return this.userId;
     }
 }
