@@ -143,12 +143,12 @@ public class Chessboard {
      * @return reference to searched cell
      */
     public HexCell getHexCell(final int a, final int b, final int c) throws IllegalArgumentException {
-        for (HexCell cell : cells) {
+        for (final HexCell cell : cells) {
             if (cell.getA() == a && cell.getB() == b && cell.getC() == c) {
                 return cell;
             }
         }
-        throw new IllegalArgumentException("invalid a,b,c cordinates");
+        throw new IllegalArgumentException(String.format("[%d, %d, %d] are invalid a,b,c coordinates.", a, b, c));
     }
 
     private boolean isInBounds(final int index) {

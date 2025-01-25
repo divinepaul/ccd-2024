@@ -13,10 +13,10 @@ import java.math.BigInteger;
  * }
  *}
  */
-public class GameStart {
+public class CommGameStart implements JsonSerializable {
     private final BigInteger gameId;
 
-    public GameStart(final CoreGame game) {
+    public CommGameStart(final CoreGame game) {
         this.gameId = game.getId();
     }
 

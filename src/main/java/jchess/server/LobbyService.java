@@ -14,14 +14,16 @@ import jchess.communication.in.JsonDeserializable;
 import jchess.communication.in.LobbyCreationAction;
 import jchess.communication.in.LobbyJoinAction;
 import jchess.communication.in.LobbyStartAction;
-import jchess.communication.out.CommGame;
+import jchess.communication.out.CommGameStart;
 import jchess.communication.out.CommLobby;
 import jchess.communication.out.SocketMessage;
+import jchess.communication.out.SocketMessageType;
 import jchess.core.CoreGame;
 import jchess.core.CoreLobby;
 import jchess.core.CoreModel;
 import jchess.core.CoreUser;
 
+import java.io.IOException;
 import java.util.Optional;
 
 /**
@@ -108,7 +110,7 @@ public class LobbyService {
                     lobby.addUser(user);
 
                     final CommLobby commLobby = new CommLobby(lobby);
-                    LobbySocket.multicast(lobby, new SocketMessage(commLobby));
+                    LobbySocket.multicast(lobby, new SocketMessage(commLobby, SocketMessageType.LOBBY_UPDATE));
                     return new Result<>(commLobby);
                 }).toResponse(RootService::ok);
     }
@@ -143,27 +145,32 @@ public class LobbyService {
                     CoreModel.getModel().addGame(game);
                     CoreModel.getModel().removeLobby(lobby);
 
-                    final CommGame commGame = new CommGame(game);
+                    final CommGameStart commGameStart = new CommGameStart(game);
+                    final String message = new SocketMessage(commGameStart, SocketMessageType.GAME_START).jsonEncode();
                     lobby.getSessions().forEach(session -> {
-                        try {
-                            session.close();
-                        } catch (final Exception e) {
-                            // TODO log
-                        }
+                        session.getAsyncRemote().sendText(commGameStart.jsonEncode(),
+                                result -> {
+                                    try {
+                                        session.close();
+                                    } catch (final IOException e) {
+                                        // TODO log
+                                        e.printStackTrace();
+                                    }
+                                });
                     });
-                    return commGame;
+                    return commGameStart;
                 })
                 .toResponse(RootService::ok);
     }
 
     // TODO remove this once the actual game is done on the backend
     void initGame(final Game game) {
-        game.getChessboard().getHexCell(4, 4, 16).setPiece(new King(game.getChessboard(), game.getPlayerWhite()));
-        game.getChessboard().getHexCell(4, 16, 4).setPiece(new King(game.getChessboard(), game.getPlayerBlack()));
-        game.getChessboard().getHexCell(16, 4, 4).setPiece(new King(game.getChessboard(), game.getPlayerRed()));
+        game.getChessboard().getHexCell(11, 2, 11).setPiece(new King(game.getChessboard(), game.getPlayerWhite()));
+        game.getChessboard().getHexCell(2, 11, 11).setPiece(new King(game.getChessboard(), game.getPlayerBlack()));
+        game.getChessboard().getHexCell(11, 11, 2).setPiece(new King(game.getChessboard(), game.getPlayerRed()));
 
-        game.getChessboard().getHexCell(15, 5, 4).setPiece(new Pawn(game.getChessboard(), game.getPlayerWhite()));
-        game.getChessboard().getHexCell(4, 15, 5).setPiece(new Pawn(game.getChessboard(), game.getPlayerBlack()));
-        game.getChessboard().getHexCell(5, 4, 15).setPiece(new Pawn(game.getChessboard(), game.getPlayerRed()));
+        game.getChessboard().getHexCell(10, 2, 12).setPiece(new Pawn(game.getChessboard(), game.getPlayerWhite()));
+        game.getChessboard().getHexCell(2, 12, 10).setPiece(new Pawn(game.getChessboard(), game.getPlayerBlack()));
+        game.getChessboard().getHexCell(12, 10, 2).setPiece(new Pawn(game.getChessboard(), game.getPlayerRed()));
     }
 }

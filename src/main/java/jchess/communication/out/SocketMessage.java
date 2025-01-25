@@ -17,12 +17,7 @@ public class SocketMessage implements JsonSerializable {
     private final SocketMessageType type;
     private final JsonSerializable payload;
 
-    public SocketMessage(final CommLobby lobby) {
-        this.type = SocketMessageType.LOBBY_UPDATE;
-        this.payload = lobby;
-    }
-
-    public SocketMessage(final CommGame game, final SocketMessageType type) {
+    public SocketMessage(final JsonSerializable game, final SocketMessageType type) {
         this.type = type;
         this.payload = game;
     }
