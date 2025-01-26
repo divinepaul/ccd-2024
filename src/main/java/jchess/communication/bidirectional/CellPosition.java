@@ -24,6 +24,12 @@ public class CellPosition implements JsonSerializable {
         this.c = c;
     }
 
+    /**
+     * Reserved for GSON serialization.
+     */
+    CellPosition() {
+    }
+
     public CellPosition(final HexCell cell) {
         this.a = cell.getA();
         this.b = cell.getB();

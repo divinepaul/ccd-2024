@@ -49,14 +49,87 @@ class TestLobby {
 
 class TestLobbyStart {
     private BigInteger gameId;
+
+    public BigInteger getGameId() {
+        return this.gameId;
+    }
+}
+
+class TestPiece {
+    private BigInteger userId;
+    private String piece;
+
+    public BigInteger getUserId() {
+        return this.userId;
+    }
+
+    public String getPiece() {
+        return this.piece;
+    }
+}
+
+class TestCell {
+    private int a;
+    private int b;
+    private int c;
+    private TestPiece piece;
+
+    public int getA() {
+        return this.a;
+    }
+
+    public int getB() {
+        return this.b;
+    }
+
+    public int getC() {
+        return this.c;
+    }
+
+    public TestPiece getPiece() {
+        return this.piece;
+    }
+}
+
+class TestGameSnapshot {
+    private BigInteger id;
+    private BigInteger userIdWhite;
+    private BigInteger userIdBlack;
+    private BigInteger userIdRed;
+    private BigInteger activeUserId;
+    private List<TestCell> occupiedCells;
+
+    public BigInteger getId() {
+        return this.id;
+    }
+
+    public BigInteger getUserIdWhite() {
+        return this.userIdWhite;
+    }
+
+    public BigInteger getUserIdBlack() {
+        return this.userIdBlack;
+    }
+
+    public BigInteger getUserIdRed() {
+        return this.userIdRed;
+    }
+
+    public BigInteger getActiveUserId() {
+        return this.activeUserId;
+    }
+
+    public List<TestCell> getOccupiedCells() {
+        return this.occupiedCells;
+    }
 }
 
 class TestSocketMessage<T> {
     private T payload;
-    private String messageType;
+    private String type;
 
-    public String getMessageType() {
-        return this.messageType;
+    public String getType() {
+        return this.type;
     }
 
     public T getPayload() {
@@ -68,4 +141,7 @@ class TestSocketLobbyUpdate extends TestSocketMessage<TestLobby> {
 }
 
 class TestSocketLobbyStart extends TestSocketMessage<TestLobbyStart> {
+}
+
+class TestSocketGameSnapshot extends TestSocketMessage<TestGameSnapshot> {
 }

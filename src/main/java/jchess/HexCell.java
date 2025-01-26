@@ -8,12 +8,13 @@ public class HexCell {
     private final int b;
     private final int c;
 
-    public Optional<Piece> piece;
+    private Optional<Piece> piece;
 
     HexCell(final int a, final int b, final int c) {
         this.a = a;
         this.b = b;
         this.c = c;
+        this.piece = Optional.empty();
     }
 
     public int getA() {
