@@ -11,6 +11,20 @@ import jchess.communication.out.SocketMessage;
 import jchess.core.CoreLobby;
 import jchess.core.CoreModel;
 
+/**
+ * This websocket propagates lobby updates.
+ * <b>URI</b>
+ * {@code 3chess/socket/lobby/{id}}
+ * <b>Messages</b>
+ * The websocket sends the following {@link SocketMessage}s.
+ * <ul>
+ *     <li>LOBBY_UPDATE|CommLobby</li>
+ *     <li>GAME_START|CommGameStart</li>
+ * </ul>
+ *
+ * @see jchess.communication.out.CommLobby
+ * @see jchess.communication.out.CommGameStart
+ */
 @ServerEndpoint("/socket/lobby/{id}")
 public class LobbySocket extends Websocket {
     @OnOpen

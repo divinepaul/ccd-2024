@@ -4,10 +4,12 @@ import jakarta.websocket.Session;
 import jchess.Game;
 import jchess.HexCell;
 import jchess.Piece;
+import jchess.Player;
 import jchess.communication.bidirectional.CellPosition;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 // TODO 2nd milestone: is this composition of game within game good/useful/necessary? what are we gaining from this? maybe we can find a better solution...
 public class CoreGame extends CoreObject {
@@ -70,28 +72,43 @@ public class CoreGame extends CoreObject {
                 .toList();
     }
 
-    public boolean makeMove(final CellPosition origin, final CellPosition target) {
+    public MoveOutcome makeMove(final CellPosition origin, final CellPosition target) {
         final HexCell originCell = game.getChessboard().getHexCell(origin.getA(), origin.getB(), origin.getC());
         final HexCell targetCell = game.getChessboard().getHexCell(target.getA(), target.getB(), target.getC());
 
-        if (originCell.getPiece().isEmpty()) {
+        if (!isValidMove(originCell, targetCell)) {
+            return new MoveOutcome(false, null, Optional.empty());
+        }
+
+        final Optional<Piece> oldTargetPiece = targetCell.getPiece();
+        final Piece movedPiece = originCell.getPiece().get();
+
+        targetCell.setPiece(movedPiece);
+        originCell.removePiece();
+        game.switchActivePlayer();
+        System.out.println("move made");
+
+        return new MoveOutcome(true, movedPiece, oldTargetPiece);
+    }
+
+    private boolean isValidMove(final HexCell origin, final HexCell target) {
+        if (origin.getPiece().isEmpty()) {
+            System.out.println("no piece on origin cell");
             return false;
         }
 
-        final Piece piece = originCell.getPiece().get();
-        if (!piece.getPlayer().equals(this.game.getActivePlayer())) {
+        final Player player = origin.getPiece().get().getPlayer();
+        if (!player.equals(this.game.getActivePlayer())) {
+            System.out.println("cannot move opponent's piece");
             return false;
         }
 
-        // TODO: replace with piece movement logic
-        if (targetCell.getPiece().isEmpty() && targetCell.isNeighbour(originCell)) {
-            targetCell.setPiece(piece);
-            originCell.removePiece();
-            game.switchActivePlayer();
-
-            return true;
+        if (target.getPiece().isPresent() && target.getPiece().get().getPlayer().equals(player)) {
+            System.out.println("cannot take own pieces");
+            return false;
         }
 
-        return false;
+        // TODO replace with piece movement logic
+        return origin.isNeighbour(target);
     }
 }

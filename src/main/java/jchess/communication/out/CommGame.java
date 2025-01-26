@@ -16,7 +16,10 @@ import java.util.Optional;
  *     "userIdBlack": "number",
  *     "userIdRed": "number",
  *     "activeUserId": "number",
- *     "occupiedCells": "CommCell[]"
+ *     "occupiedCells": "CommCell[]",
+ *     "userWhiteBank": "CommPiece[]",
+ *     "userBlackBank": "CommPiece[]",
+ *     "userRedBank": "CommPiece[]"
  * }
  *}
  *
@@ -28,6 +31,10 @@ public class CommGame extends CommObject {
     private final BigInteger userIdRed;
     private final BigInteger activeUserId;
     private final List<CommCell> occupiedCells;
+    // TODO track who took whose pieces
+    private final List<CommPiece> userWhiteBank = List.of();
+    private final List<CommPiece> userBlackBank = List.of();
+    private final List<CommPiece> userRedBank = List.of();
 
     public CommGame(final CoreGame coreGame) {
         super(coreGame);

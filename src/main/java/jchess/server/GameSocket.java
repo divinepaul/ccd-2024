@@ -13,6 +13,20 @@ import jchess.communication.out.SocketMessageType;
 import jchess.core.CoreGame;
 import jchess.core.CoreModel;
 
+/**
+ * This websocket propagates game updates.
+ * <b>URI</b>
+ * {@code 3chess/socket/game/{id}}
+ * <b>Messages</b>
+ * The websocket sends the following {@link SocketMessage}s.
+ * <ul>
+ *     <li>GAME_UPDATE|CommGame</li>
+ *     <li>GAME_OVER|CommGameEnd</li>
+ * </ul>
+ *
+ * @see CommGame
+ * @see jchess.communication.out.CommGameEnd
+ */
 @ServerEndpoint("/socket/game/{id}")
 public class GameSocket extends Websocket {
     @OnOpen

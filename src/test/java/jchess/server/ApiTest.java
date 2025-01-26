@@ -65,6 +65,8 @@ public abstract class ApiTest {
         try {
             final HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 
+            System.out.println("\t==> [" + response.statusCode() + "]: " + response.body());
+
             validateStatusCode(response.statusCode(), expected.statusCode());
             if (response.statusCode() != 200) {
                 return null;
@@ -171,12 +173,11 @@ public abstract class ApiTest {
 
         @Override
         public CompletionStage<?> onText(final WebSocket webSocket, final CharSequence data, final boolean last) {
-            System.out.println("WS text: " + data);
             messageBuilder.append(data);
 
-            System.out.println(this.message);
             if (last) {
                 this.message = messageBuilder.toString();
+                System.out.println("WS text: " + message);
                 messageBuilder = new StringBuilder();
                 pendingFutures.forEach(future -> future.complete(message));
                 pendingFutures.clear();

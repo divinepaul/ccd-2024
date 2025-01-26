@@ -47,4 +47,40 @@ public final class ApiUtil {
 
         return new RequestConfig(RequestMethod.POST, LobbyServiceTest.LOBBY_START, Optional.of(jsonObject));
     }
+
+    static RequestConfig newMoveSearchRequest(final TestAuthUser user, final BigInteger gameId, final TestCellPosition origin) {
+        final JsonObject cell = new JsonObject();
+        cell.addProperty("a", origin.getA());
+        cell.addProperty("b", origin.getB());
+        cell.addProperty("c", origin.getC());
+
+        final JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("userId", user.getId());
+        jsonObject.addProperty("auth", user.getAuth());
+        jsonObject.addProperty("gameId", gameId);
+        jsonObject.add("cell", cell);
+
+        return new RequestConfig(RequestMethod.POST, GameServiceTest.MOVE_SEARCH, Optional.of(jsonObject));
+    }
+
+    static RequestConfig newMoveSelectRequest(final TestAuthUser user, final BigInteger gameId, final TestCellPosition origin, final TestCellPosition target) {
+        final JsonObject from = new JsonObject();
+        from.addProperty("a", origin.getA());
+        from.addProperty("b", origin.getB());
+        from.addProperty("c", origin.getC());
+
+        final JsonObject to = new JsonObject();
+        to.addProperty("a", target.getA());
+        to.addProperty("b", target.getB());
+        to.addProperty("c", target.getC());
+
+        final JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("userId", user.getId());
+        jsonObject.addProperty("auth", user.getAuth());
+        jsonObject.addProperty("gameId", gameId);
+        jsonObject.add("origin", from);
+        jsonObject.add("target", to);
+
+        return new RequestConfig(RequestMethod.POST, GameServiceTest.MOVE_SELECT, Optional.of(jsonObject));
+    }
 }

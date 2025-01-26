@@ -111,6 +111,10 @@ public class LobbyServiceTest extends ApiTest {
         testRequest(lobbyJoinRequest3, new ExpectedResponse<>(400, TestLobby.class, List.of()));
     }
 
+    /**
+     * Requests to {@code 3chess/api/lobby/start} from an authorized user should succeed and return the new game if the
+     * user is the lobby owner.
+     */
     @Test
     void testLobbyStart() {
         final String namePrefix = "lobbyStartTest_";
@@ -135,6 +139,9 @@ public class LobbyServiceTest extends ApiTest {
         testRequest(lobbyStartRequest, new ExpectedResponse<>(200, TestLobbyStart.class, List.of()));
     }
 
+    /**
+     * Requests to {@code 3chess/api/lobby/start} from an authorized user should fail if the user is not the lobby owner.
+     */
     @Test
     void testLobbyStartUnauthorized() {
         final String namePrefix = "lobbyStartUnauthorizedTest_";

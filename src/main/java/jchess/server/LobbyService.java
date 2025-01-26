@@ -40,8 +40,8 @@ public class LobbyService {
      * <ul>
      *     <li>{@code 200}: On success, returns the new lobby object.</li>
      *     <li>{@code 400}: If a lobby with the same name already exists.</li>
+     *     <li>{@code 401}: If the provided auth string does not fit the user id.</li>
      *     <li>{@code 400}: If the lobby name is blank</li>
-     *     <li>{@code 405}: If the provided auth string does not fit the user id.</li>
      * </ul>
      *
      * @see LobbyCreationAction expected JSON (in)
@@ -78,8 +78,8 @@ public class LobbyService {
      *     <li>{@code 200}: On success, returns the lobby object updated to incorporate the user.</li>
      *     <li>{@code 400}: If the lobby name is blank.</li>
      *     <li>{@code 400}: If the lobby is already full.</li>
+     *     <li>{@code 401}: If the provided auth string does not fit the user id.</li>
      *     <li>{@code 404}: If no lobby with a matching name exists.</li>
-     *     <li>{@code 405}: If the provided auth string does not fit the user id.</li>
      * </ul>
      *
      * @see LobbyJoinAction expected JSON (in)
@@ -123,8 +123,8 @@ public class LobbyService {
      * <ul>
      *     <li>{@code 200}: On success, returns the created game object.</li>
      *     <li>{@code 400}: If the lobby is not full.</li>
+     *     <li>{@code 401}: If the provided auth string does not fit the user id or the user is not the lobby owner.</li>
      *     <li>{@code 404}: If no lobby with a matching id exists.</li>
-     *     <li>{@code 405}: If the provided auth string does not fit the user id or the user is not the lobby owner.</li>
      * </ul>
      */
     @POST
@@ -148,7 +148,7 @@ public class LobbyService {
                     final CommGameStart commGameStart = new CommGameStart(game);
                     final String message = new SocketMessage(commGameStart, SocketMessageType.GAME_START).jsonEncode();
                     lobby.getSessions().forEach(session -> {
-                        session.getAsyncRemote().sendText(commGameStart.jsonEncode(),
+                        session.getAsyncRemote().sendText(message,
                                 result -> {
                                     try {
                                         session.close();
@@ -165,12 +165,13 @@ public class LobbyService {
 
     // TODO remove this once the actual game is done on the backend
     void initGame(final Game game) {
-        game.getChessboard().getHexCell(11, 2, 11).setPiece(new King(game.getChessboard(), game.getPlayerWhite()));
-        game.getChessboard().getHexCell(2, 11, 11).setPiece(new King(game.getChessboard(), game.getPlayerBlack()));
-        game.getChessboard().getHexCell(11, 11, 2).setPiece(new King(game.getChessboard(), game.getPlayerRed()));
+        // center 8,8,8
+        game.getChessboard().getHexCell(8, 10, 6).setPiece(new King(game.getChessboard(), game.getPlayerWhite()));
+        game.getChessboard().getHexCell(6, 8, 10).setPiece(new King(game.getChessboard(), game.getPlayerBlack()));
+        game.getChessboard().getHexCell(10, 6, 8).setPiece(new King(game.getChessboard(), game.getPlayerRed()));
 
-        game.getChessboard().getHexCell(10, 2, 12).setPiece(new Pawn(game.getChessboard(), game.getPlayerWhite()));
-        game.getChessboard().getHexCell(2, 12, 10).setPiece(new Pawn(game.getChessboard(), game.getPlayerBlack()));
-        game.getChessboard().getHexCell(12, 10, 2).setPiece(new Pawn(game.getChessboard(), game.getPlayerRed()));
+        game.getChessboard().getHexCell(8, 9, 7).setPiece(new Pawn(game.getChessboard(), game.getPlayerWhite()));
+        game.getChessboard().getHexCell(7, 8, 9).setPiece(new Pawn(game.getChessboard(), game.getPlayerBlack()));
+        game.getChessboard().getHexCell(9, 7, 8).setPiece(new Pawn(game.getChessboard(), game.getPlayerRed()));
     }
 }
