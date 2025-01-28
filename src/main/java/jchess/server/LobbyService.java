@@ -6,10 +6,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jchess.Game;
-import jchess.King;
 import jchess.Logging;
-import jchess.Pawn;
 import jchess.communication.in.JsonDeserializable;
 import jchess.communication.in.LobbyCreationAction;
 import jchess.communication.in.LobbyJoinAction;
@@ -141,7 +138,6 @@ public class LobbyService {
                 .test(lobby -> lobby.getUsers().size() == 3, HttpError.LOBBY_NOT_FULL)
                 .map(lobby -> {
                     final CoreGame game = new CoreGame(lobby);
-                    initGame(game.getGame());
                     CoreModel.getModel().addGame(game);
                     CoreModel.getModel().removeLobby(lobby);
 
@@ -161,17 +157,5 @@ public class LobbyService {
                     return commGameStart;
                 })
                 .toResponse(RootService::ok);
-    }
-
-    // TODO remove this once the actual game is done on the backend
-    void initGame(final Game game) {
-        // center 8,8,8
-        game.getChessboard().getHexCell(8, 10, 6).setPiece(new King(game.getChessboard(), game.getPlayerWhite()));
-        game.getChessboard().getHexCell(6, 8, 10).setPiece(new King(game.getChessboard(), game.getPlayerBlack()));
-        game.getChessboard().getHexCell(10, 6, 8).setPiece(new King(game.getChessboard(), game.getPlayerRed()));
-
-        game.getChessboard().getHexCell(8, 9, 7).setPiece(new Pawn(game.getChessboard(), game.getPlayerWhite()));
-        game.getChessboard().getHexCell(7, 8, 9).setPiece(new Pawn(game.getChessboard(), game.getPlayerBlack()));
-        game.getChessboard().getHexCell(9, 7, 8).setPiece(new Pawn(game.getChessboard(), game.getPlayerRed()));
     }
 }

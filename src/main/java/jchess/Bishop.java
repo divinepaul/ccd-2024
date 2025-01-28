@@ -27,8 +27,8 @@ import java.util.ArrayList;
  */
 public class Bishop extends Piece {
 
-    Bishop(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.BISHOP);
+    Bishop(final Player player) {
+        super(player, PieceType.BISHOP);
     }
 
     /**
@@ -41,6 +41,12 @@ public class Bishop extends Piece {
         ArrayList<HexCell> list = new ArrayList<HexCell>();
         // TODO: implment this
         return list;
+    }
+
+    @Override
+    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
+        // TODO implement
+        return false;
     }
 
 }

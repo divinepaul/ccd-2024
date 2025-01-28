@@ -27,8 +27,8 @@ import java.util.ArrayList;
  */
 public class Knight extends Piece {
 
-    Knight(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.KNIGHT);
+    Knight(final Player player) {
+        super(player, PieceType.KNIGHT);
     }
 
     @Override
@@ -38,4 +38,31 @@ public class Knight extends Piece {
         return list;
     }
 
+    @Override
+    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
+        final int absBase = Math.abs(deltaBase);
+        final int absRight = Math.abs(deltaRight);
+        final int absLeft = Math.abs(deltaLeft);
+
+        if (absBase + absLeft + absRight != 6) {
+            return false;
+        }
+
+        if (absBase == 3 && absRight == 2) {
+            return true;
+        }
+        if (absBase == 3 && absRight == 1) {
+            return true;
+        }
+        if (absBase == 2 && absRight == 3) {
+            return true;
+        }
+        if (absBase == 2 && absRight == 1) {
+            return true;
+        }
+        if (absBase == 1 && absRight == 3) {
+            return true;
+        }
+        return absBase == 1 && absRight == 2;
+    }
 }

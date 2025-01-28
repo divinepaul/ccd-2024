@@ -22,24 +22,15 @@ package jchess;
 
 import jchess.core.CoreUser;
 
-/**
- * Class responsible for the starts of new games, loading games,
- * saving it, and for ending it.
- * This class is also responsible for appoing player with have
- * a move at the moment
- */
 public class Game {
-
     private final Settings settings;
     private final Chessboard chessboard;
     private Player activePlayer;
-    private Moves moves;
 
     public Game(final CoreUser userWhite, final CoreUser userBlack, final CoreUser userRed) {
-        this.moves = new Moves(this);
         settings = new Settings(userWhite, userBlack, userRed);
         this.activePlayer = this.settings.getPlayer(Color.WHITE);
-        chessboard = new Chessboard(this.settings, this.moves);
+        chessboard = new Chessboard(this.settings);
     }
 
     public Player getPlayerWhite() {
@@ -60,32 +51,6 @@ public class Game {
 
     public Chessboard getChessboard() {
         return this.chessboard;
-    }
-
-    public Moves getMoves() {
-        return this.moves;
-    }
-
-    /**
-     * Method to Start new game
-     *
-     */
-    public void newGame() {
-
-        // TODO: implement the rest.
-        chessboard.setPieces(settings.getPlayer(Color.WHITE), settings.getPlayer(Color.BLACK),
-                settings.getPlayer(Color.RED));
-        activePlayer = settings.getPlayer(Color.WHITE);
-    }
-
-    /**
-     * Method to end game
-     * 
-     * @param message what to show player(s) at end of the game (for example "draw",
-     *                "black wins" etc.)
-     */
-    public void endGame(String message) {
-        System.out.println(message);
     }
 
     /**

@@ -28,8 +28,8 @@ import java.util.ArrayList;
  */
 public class Queen extends Piece {
 
-    Queen(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.QUEEN);
+    Queen(final Player player) {
+        super(player, PieceType.QUEEN);
     }
 
     @Override
@@ -37,6 +37,12 @@ public class Queen extends Piece {
         ArrayList<HexCell> list = new ArrayList<HexCell>();
         // TODO: implment this
         return list;
+    }
+
+    @Override
+    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
+        // TODO implement
+        return false;
     }
 
 }

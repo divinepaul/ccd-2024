@@ -23,9 +23,10 @@ package jchess;
 import java.util.ArrayList;
 
 public class Pawn extends Piece {
+    private boolean firstMove = true;
 
-    public Pawn(final Chessboard chessboard, final Player player) {
-        super(chessboard, player, PieceType.PAWN);
+    public Pawn(final Player player) {
+        super(player, PieceType.PAWN);
     }
 
     /**
@@ -40,7 +41,33 @@ public class Pawn extends Piece {
         return list;
     }
 
-    void promote(Piece newPiece) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    void setMoved() {
+        this.firstMove = false;
+    }
+
+    /*
+     * Reaches all pieces that are to the front-left or front-right of it, except for the first turn
+     */
+    @Override
+    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
+        if (occupiedByFoe) {
+            return reachableFoe(deltaBase, deltaRight, deltaLeft);
+        }
+
+        return reachableEmpty(deltaBase, deltaRight, deltaLeft);
+    }
+
+    private boolean reachableFoe(final int deltaBase, final int deltaRight, final int deltaLeft) {
+        return deltaBase == 1 && (deltaRight == -2 || deltaLeft == -2);
+    }
+
+    private boolean reachableEmpty(final int deltaBase, final int deltaRight, final int deltaLeft) {
+        if (deltaBase == 1 && (deltaRight == -1 || deltaLeft == -1)) {
+            return true;
+        }
+        if (this.firstMove) {
+            return deltaBase == 2 && (deltaRight == -2 || deltaLeft == -2);
+        }
+        return false;
     }
 }

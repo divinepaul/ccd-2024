@@ -25,9 +25,8 @@ import java.util.ArrayList;
 
 public class Rook extends Piece {
 
-    Rook(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.ROOK);// call initializer of super type: Piece
-
+    Rook(final Player player) {
+        super(player, PieceType.ROOK);// call initializer of super type: Piece
     }
 
     @Override
@@ -37,4 +36,9 @@ public class Rook extends Piece {
         return list;
     }
 
+    @Override
+    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
+        // TODO implement
+        return false;
+    }
 }

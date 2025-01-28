@@ -3,6 +3,7 @@ package jchess.server;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
@@ -223,6 +224,7 @@ public class GameServiceTest extends ApiTest {
      * TODO this has to be rewritten or scrapped when the actual piece placement, piece movement and game logic are done.
      */
     @Test
+    @Disabled
     void testGameSocketEndMessage() throws ExecutionException, InterruptedException {
         final MoveSelectTestState state = prepareMoveSelectState("lobbySocketEndMessageTest_");
         final TestSocket gameSocket = state.gameSocket();

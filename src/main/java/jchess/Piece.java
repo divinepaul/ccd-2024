@@ -21,25 +21,33 @@
 package jchess;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class to represent a piece (any kind) - this class should be extended to
  * represent pawn, bishop etc.
  */
 public abstract class Piece {
-
-    private final Chessboard chessboard; // <-- this relations isn't in class diagram, but it's necessary :/
-    private HexCell cell;
     private final Player player;
     private final PieceType type;
 
-    Piece(Chessboard chessboard, Player player, PieceType type) {
-        this.chessboard = chessboard;
+    Piece(final Player player, final PieceType type) {
         this.player = player;
         this.type = type;
     }
 
+    public List<HexCell> getValidMoves() {
+        return this.allMoves().stream()
+                .filter(cell -> cell.isOccupiedByFriendly(this.player))
+                .toList();
+    }
+
     abstract public ArrayList<HexCell> allMoves();
+
+    /*
+     * player dependent coordinate view, allows for player independent move function.
+     */
+    abstract public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe);
 
     /**
      * Method to check if a piece can move to a cell
@@ -61,24 +69,6 @@ public abstract class Piece {
         return this.type;
     }
 
-    public HexCell getPosition() {
-        return this.cell;
-    }
-
-    public HexCell getCell() {
-        return this.cell;
-    }
-
-    public void setCell(HexCell cell) {
-        this.cell = cell;
-    }
-
-    public void setPosition(HexCell cell) {
-        if (canMoveTo(cell)) {
-            this.cell = cell;
-        }
-    }
-
     public Player getPlayer() {
         return this.player;
     }
@@ -86,5 +76,4 @@ public abstract class Piece {
     public String getNotation() {
         return this.type.notation;
     }
-
 }
