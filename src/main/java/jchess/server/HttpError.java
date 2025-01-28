@@ -14,6 +14,10 @@ public enum HttpError {
     LOBBY_FULL(Response.Status.BAD_REQUEST, "The lobby is already full."),
     NOT_THE_OWNER(Response.Status.UNAUTHORIZED, "This action requires the user to be the owner of the lobby."),
     LOBBY_NOT_FULL(Response.Status.BAD_REQUEST, "The lobby is not full yet."),
+    // game responses
+    GAME_NOT_FOUND(Response.Status.NOT_FOUND),
+    NOT_YOUR_TURN(Response.Status.BAD_REQUEST, "This client can currently not issue this request as its not this client's turn."),
+    INVALID_MOVE(Response.Status.BAD_REQUEST, "The requested move is invalid."),
     // general
     AUTHENTICATION_FAILED(Response.Status.UNAUTHORIZED),
     BAD_JSON_SYNTAX(Response.Status.BAD_REQUEST, "The provided body cannot be parsed as JSON or is missing required fields."),

@@ -58,6 +58,10 @@ public class CoreModel {
         return lobbies.remove(lobby);
     }
 
+    public boolean removeGame(final CoreGame game) {
+        return games.remove(game);
+    }
+
     static class CoreContainer<T extends CoreObject> {
         private final HashMap<BigInteger, T> coreObjects = new HashMap<>();
 
