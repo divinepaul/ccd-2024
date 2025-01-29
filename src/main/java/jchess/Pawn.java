@@ -24,7 +24,7 @@ import java.util.ArrayList;
 
 public class Pawn extends Piece {
 
-    Pawn(Chessboard chessboard, Player player) {
+    public Pawn(final Chessboard chessboard, final Player player) {
         super(chessboard, player, PieceType.PAWN);
     }
 

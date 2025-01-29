@@ -22,8 +22,6 @@ package jchess;
 
 import jchess.core.CoreUser;
 
-import java.util.List;
-
 /**
  * Class responsible for the starts of new games, loading games,
  * saving it, and for ending it.
@@ -32,18 +30,28 @@ import java.util.List;
  */
 public class Game {
 
-    private Settings settings;
-    private Chessboard chessboard;
+    private final Settings settings;
+    private final Chessboard chessboard;
     private Player activePlayer;
-    private GameClock gameClock;
     private Moves moves;
 
-    public Game(final List<CoreUser> users, final int time) {
+    public Game(final CoreUser userWhite, final CoreUser userBlack, final CoreUser userRed) {
         this.moves = new Moves(this);
-        settings = new Settings(users, time, time > 0);
+        settings = new Settings(userWhite, userBlack, userRed);
         this.activePlayer = this.settings.getPlayer(Color.WHITE);
         chessboard = new Chessboard(this.settings, this.moves);
-        gameClock = new GameClock(this);
+    }
+
+    public Player getPlayerWhite() {
+        return this.settings.getPlayer(Color.WHITE);
+    }
+
+    public Player getPlayerBlack() {
+        return this.settings.getPlayer(Color.BLACK);
+    }
+
+    public Player getPlayerRed() {
+        return this.settings.getPlayer(Color.RED);
     }
 
     public Settings getSettings() {
@@ -52,10 +60,6 @@ public class Game {
 
     public Chessboard getChessboard() {
         return this.chessboard;
-    }
-
-    public GameClock getGameClock() {
-        return this.gameClock;
     }
 
     public Moves getMoves() {
@@ -87,7 +91,7 @@ public class Game {
     /**
      * Method to swich active players after move
      */
-    public void switchActive() {
+    public void switchActivePlayer() {
         if (activePlayer == settings.getPlayer(Color.WHITE)) {
             activePlayer = settings.getPlayer(Color.BLACK);
         } else if (activePlayer == settings.getPlayer(Color.BLACK)) {
@@ -95,8 +99,6 @@ public class Game {
         } else {
             activePlayer = settings.getPlayer(Color.WHITE);
         }
-
-        this.gameClock.switch_clocks();
     }
 
     /**
@@ -107,22 +109,4 @@ public class Game {
     public Player getActivePlayer() {
         return this.activePlayer;
     }
-
-    /**
-     * Method to go to next move (checks if game is local/network etc.)
-     */
-    public void nextMove() {
-        switchActive();
-    }
-
-    public boolean undo() {
-        // TODO: implement
-        return true;
-    }
-
-    public boolean redo() {
-        // TODO: implement
-        return true;
-    }
-
 }

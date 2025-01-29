@@ -22,32 +22,21 @@ package jchess;
 
 import jchess.core.CoreUser;
 
-import java.util.List;
-
 /**
  * Class representings game settings available for the current player
  */
 public class Settings {
-    private final int timeForGame;
-    private final boolean runningGameClock;
-    private final boolean timeLimitSet;// tel us if player choose time 4 game or it's infinity
-    private Player playerWhite;
-    private Player playerBlack;
-    private Player playerRed;
-
-    public boolean renderLabels = true;
-
-    public Settings(final List<CoreUser> names, final int timeForGame, final boolean runningGameClock) {
-        // temporally
-        this.playerWhite = new Player(names.get(0), Color.WHITE);
-        this.playerBlack = new Player(names.get(1), Color.BLACK);
-        this.playerRed = new Player(names.get(2), Color.RED);
-        this.timeLimitSet = false;
-        this.timeForGame = timeForGame;
-        this.runningGameClock = runningGameClock;
+    private final Player playerWhite;
+    private final Player playerBlack;
+    private final Player playerRed;
+    
+    public Settings(final CoreUser userWhite, final CoreUser userBlack, final CoreUser userRed) {
+        this.playerWhite = new Player(userWhite, Color.WHITE);
+        this.playerBlack = new Player(userBlack, Color.BLACK);
+        this.playerRed = new Player(userRed, Color.RED);
     }
 
-    public Player getPlayer(Color color) {
+    public Player getPlayer(final Color color) {
         if (color == Color.WHITE) {
             return playerWhite;
         } else if (color == Color.BLACK) {
@@ -56,14 +45,4 @@ public class Settings {
             return playerRed;
         }
     }
-
-    /**
-     * Method to get game time set by player
-     * 
-     * @return timeFofGame int with how long the game will leasts
-     */
-    public int getTimeForGame() {
-        return this.timeForGame;
-    }
-
 }

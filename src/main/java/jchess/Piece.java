@@ -57,6 +57,10 @@ public abstract class Piece {
         return false;
     }
 
+    public PieceType getType() {
+        return this.type;
+    }
+
     public HexCell getPosition() {
         return this.cell;
     }
