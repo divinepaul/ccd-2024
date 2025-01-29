@@ -7,10 +7,13 @@ export default defineConfig({
     server: {
         proxy: {
             '/3chess/api/': 'http://127.0.0.1:8080',
+            '/3chess/socket/game/': {
+                target: 'http://127.0.0.1:8080',
+                ws: true,
+            },
             '/3chess/socket/lobby/': {
                 target: 'http://127.0.0.1:8080',
                 ws: true,
-                rewriteWsOrigin: true,
             },
         }
     },

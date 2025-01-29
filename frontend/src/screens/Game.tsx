@@ -1,191 +1,130 @@
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
-import { useContext, useEffect, useRef } from "react"
-import { Navigate } from "react-router-dom"
+import { useContext, useEffect,  useState } from "react"
+import { Navigate, useParams } from "react-router-dom"
 import LobbyContext from "@/lib/lobbyContext"
 import PlayerTitle from "@/components/PlayerTitle";
-
-
-
-type Point = {
-    x: number;
-    y: number;
-};
-
-type HexCell = {
-    a: number;
-    b: number;
-    c: number;
-};
-
-type HexBoard = {
-    cells: HexCell[];
-    size: number;
-    triSize: number;
-};
+import ChessBoard from "@/components/ChessBoard";
+import { Color, HexCell, Piece, PieceType } from "@/lib/types.d";
+import UserContext from "@/lib/userContext";
+import { toast } from "sonner";
 
 
 function Game() {
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
-    const MARGIN = 0;
-    const BOARD_COLORS = ['#eee', '#AAA', '#666'];
-    const SELECTION_COLOR = '#f00';
 
-    //let [user, setUser] = useContext(UserContext);
-    let [lobby, _setLobby] = useContext(LobbyContext);
+    // let [user, _setUser] = useContext(UserContext);
+    // let [lobby, setLobby] = useContext(LobbyContext);
 
-    let selected: HexCell | null = null;
-    const createBoard = (size: number): HexBoard => {
-        const cells: HexCell[] = [];
-        const triSize = 3 * size - 2;
+    const _cell: HexCell = { a: 1, b: 1, c: 1 };
+    const [user, _setUser] = useContext(UserContext);
+    const [lobby, _setLobby] = useContext(LobbyContext);
+    const [gameState, setgameState] = useState<Piece[]>();
+    const [movableCells,setMovableCells] = useState<HexCell[]>([]);
+    const [lastSelectedCell,setLastSelectedCell] = useState<HexCell|null>();
+    const params = useParams()
+    const gameId = params.gameId;
 
-        for (let a = 0; a < triSize - size + 1; a++) {
-            for (let b = 0; b < triSize - a; b++) {
-                const c = triSize - a - b;
-                if (b > 2 * size - 2 || c > 2 * size - 1) continue;
-                cells.push({ a, b, c: triSize - a - b - 1 });
-            }
+    const getColor = (gameDetails:any,userId:number) => {
+        if(gameDetails.userIdWhite == userId) {
+            return Color.WHITE;
+        } else if(gameDetails.userIdRed == userId){
+            return Color.RED;
+        } else {
+            return Color.BLACK;
         }
-
-        return { size, cells, triSize };
-    };
-    let board: HexBoard = createBoard(9);
-
-    const getPanelSize = (): number => {
-        const canvas = canvasRef.current;
-        return canvas ? Math.min(canvas.width, canvas.height) - 2 * MARGIN : 0;
-    };
-
-    const toScreenCoords = (cell: HexCell, hexSize: number, panelSize: number, cellSize: number): Point => {
-        const yOffset = (Math.sqrt(3) / 2) * panelSize;
-
-        const x = MARGIN + (cell.a / hexSize) * panelSize + (cell.b * cellSize) / 2 - (cellSize * hexSize) / 5;
-        const y = MARGIN + (1 - cell.b / hexSize) * yOffset;
-
-        return { x, y };
-    };
-
-    const distSq = (point1: Point, point2: Point): number => {
-        const dx = point1.x - point2.x;
-        const dy = point1.y - point2.y;
-        return dx * dx + dy * dy;
-    };
-
-    const getClosestCell = (position: Point): HexCell | null => {
-        const panelSize = getPanelSize();
-        const cellSize = panelSize / (2 * board.size + 2);
-
-        let minDist = Number.MAX_SAFE_INTEGER;
-        let minCell: HexCell | null = null;
-
-        board.cells.forEach((cell) => {
-            const cellPosition = toScreenCoords(cell, board.size, panelSize, cellSize);
-            const d = distSq(position, cellPosition);
-
-            if (d < minDist) {
-                minDist = d;
-                minCell = cell;
-            }
-        });
-
-
-        return minCell;
-    };
-
-    const onMouseClick = (event: MouseEvent) => {
-        if (event.button !== 0 || !board) return;
-
-        const canvas = canvasRef.current;
-        if (canvas) {
-            const rect = canvas.getBoundingClientRect();
-            const position: Point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-
-            selected = getClosestCell(position);
-            drawBoard();
-        }
-    };
-
-    const drawBoard = () => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        draw(ctx);
-    };
-
-    const draw = (ctx: CanvasRenderingContext2D) => {
-        const panelSize = getPanelSize();
-        const cellSize = panelSize / (2 * board.size);
-
-        const radius = cellSize / 2;
-        const ru = (Math.sqrt(3) / 2) * radius;
-
-        board.cells.forEach((cell) => {
-            const center = toScreenCoords(cell, 2 * board.size, panelSize, cellSize);
-            ctx.fillStyle = BOARD_COLORS[(cell.a + cell.b * 2) % 3];
-
-            if (cell === selected) {
-                ctx.fillStyle = SELECTION_COLOR;
-            }
-
-            ctx.beginPath();
-
-            for (let i = 29; i < 359; i += 60) {
-                const x = (radius + radius - ru) * Math.cos((i * Math.PI) / 180) + center.x;
-                const y = (radius + radius - ru) * Math.sin((i * Math.PI) / 180) + center.y;
-                ctx.lineTo(x, y);
-            }
-
-            ctx.closePath();
-            ctx.fill();
-
-            if (cell === selected) {
-                ctx.fillStyle = '#0f0';
-                ctx.fillRect(center.x, center.y, 2, 2);
-            }
-        });
-    };
-
+    }
 
     useEffect(() => {
-        const canvas = canvasRef.current;
-        if (canvas) {
-            canvas.addEventListener('click', onMouseClick);
-            drawBoard();
-        }
+        const socket = new WebSocket("/3chess/socket/game/" + gameId);
+        socket.onopen = () => console.log("Game socket opened");
+        socket.onclose = ()=> console.log("game socket closed");
+        socket.onmessage = (ev: MessageEvent) => {
+            type SocketMessage = {
+                type: string,
+                payload: any
+            }
+            console.log("message: " + ev.data);
+            const message: SocketMessage = JSON.parse(ev.data);
+            console.log(message)
+             if (message.type == "GAME_START" || message.type == "GAME_UPDATE") {
+                const gameDetails = message.payload;
+                const pieces: Piece[] = [];
+                gameDetails.occupiedCells.forEach((cell:any) => {
+                    const piece: Piece = { 
+                        cell: {a:cell.a,b: cell.b, c: cell.c},
+                        type: PieceType[cell.piece.piece as keyof typeof PieceType],
+                        color: getColor(gameDetails,cell.piece.userId) 
+                    };
+                    pieces.push(piece);
+                });
+                setgameState(pieces);
+             } 
+           }
+    },[gameId])
 
-        return () => {
-            if (canvas) canvas.removeEventListener('click', onMouseClick);
-        };
-    }, []);
+
+    const onCellSelect = async (cell:HexCell) => {
+        console.log("selected: ",cell);
+        for (let i = 0; i < movableCells!.length; i++) {
+            const availableCell = movableCells![i];
+            if(availableCell.a == cell.a && availableCell.b == cell.b && availableCell.c == cell.c){
+                const res = await fetch("/3chess/api/game/moves/select", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        auth: user.auth,
+                        gameId: Number(gameId),
+                        userId: user.id,
+                        origin: lastSelectedCell,
+                        target: cell 
+                    })
+                });
+                const json = await res.json();
+                console.log(json)
+                if (res.status == 200) {
+                    setLastSelectedCell(null);
+                    setMovableCells([]);
+                }
+                return;
+            }
+        }
+        const res = await fetch("/3chess/api/game/moves/search", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                auth: user.auth,
+                gameId: Number(gameId),
+                cell: cell,
+                userId: user.id
+            })
+        });
+        const json = await res.json();
+        console.log(json)
+        if (res.status == 200) {
+            setLastSelectedCell(cell);
+            setMovableCells(json.targets);
+        } else {
+            toast.warning("Not your turn yet!")
+        }
+    }
+
 
     return <div className="w-full h-full flex items-center justify-center flex-col">
         {!lobby ? <Navigate to="/lobby" />
             :
             <div className="flex justify-center items-center">
-                <div className="w-1/2">
-                    <canvas ref={canvasRef} />
+                <div className="w-full">
+                    <ChessBoard gameState={gameState} onCellSelect={onCellSelect} movableCells={movableCells!} />
                 </div>
-                <Card className="w-1/4">
-                    <CardHeader>
-                        <CardTitle>Players</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {lobby.members.map((member: any, _i: number) => {
-                            return <PlayerTitle userId={member} /> 
+                <div className="w-1/4 absolute top-0 right-0">
+                    <div className="flex">
+                        {lobby.members.map((member: number, i: number) => {
+                            return <PlayerTitle key={i} userId={member} />
                         })}
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
             </div>
         }
     </div>
