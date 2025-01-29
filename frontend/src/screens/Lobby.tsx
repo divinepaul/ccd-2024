@@ -38,6 +38,7 @@ function Lobby() {
 
     let [user, _setUser] = useContext(UserContext);
     let [lobby, setLobby] = useContext(LobbyContext);
+    let gameId = 0;
 
     let navigate = useNavigate();
 
@@ -81,26 +82,30 @@ function Lobby() {
             lobbyId: data.id,
             members: data.userIds,
             owner: data.ownerId,
-            socket: socket
         }
         setLobby(lobby);
 
-        lobby.socket.onopen = (_ev: any) => console.log("Lobby socket opened");
-        lobby.socket.onmessage = (ev: any) => {
+        socket.onopen = (_ev: any) => console.log("Lobby socket opened");
+        socket.onclose = (_ev:any)=> {
+            console.log(`/game/${gameId}`)
+            navigate(`/game/${gameId}`);
+            console.log("socket closed");
+        }
+
+        socket.onmessage = (ev: any) => {
             type SocketMessage = {
                 type: string,
                 payload: any
             }
             console.log("message: " + ev.data);
-            let message: SocketMessage = JSON.parse(ev.data);
+            const message: SocketMessage = JSON.parse(ev.data);
             if (message.type == "LOBBY_UPDATE") {
-                //message: {"type":"LOBBY_UPDATE","payload":{"lobbyName":"lob5","userIds":[13,14],"ownerId":13,"id":16}}
                 setLobby({
                     ...lobby,
                     members: message.payload.userIds,
                 });
             } else if (message.type == "GAME_START") {
-               navigate("/game");
+                gameId = message.payload.gameId
             }
         }
 
@@ -121,7 +126,7 @@ function Lobby() {
                 userId: user.id
             })
         });
-        let json = await res.json();
+        const json = await res.json();
         if (res.status !== 200) {
             form.setError("lobbyname", {
                 type: "manual",
@@ -155,7 +160,7 @@ function Lobby() {
         let json = await res.json();
         console.log(json);
         if (res.status == 200) {
-            navigate("/game");
+            // navigate(`/game/${json.id}`);
         }
 
     }

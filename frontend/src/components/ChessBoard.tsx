@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Color, HexCell, Piece } from "@/lib/types.d";
+import { HexCell, Piece } from "@/lib/types.d";
 
 class HexBoard {
     size: number;
@@ -42,9 +42,11 @@ class HexBoard {
 interface ChessBoardProps {
     size?: number;
     gameState: Piece[] | undefined
+    onCellSelect: (cell: HexCell) => void; // Add this callback function
+    movableCells: HexCell[]
 }
 
-const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState }) => {
+const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState, movableCells = [], onCellSelect }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [selected, setSelected] = useState<HexCell | null>(null);
 
@@ -83,18 +85,30 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState }) => {
             }
 
             setSelected(minCell);
+            if (minCell && hexBoard.isInBounds(minCell)) {
+                onCellSelect(minCell);
+            }
+
+        };
+
+        let animationId: number;
+        const animate = () => {
             drawBoard(context);
+            animationId = requestAnimationFrame(animate);
         };
 
         window.addEventListener("resize", resize);
         canvas.addEventListener("click", onClick);
         resize();
+        animate();
 
         return () => {
             window.removeEventListener("resize", resize);
             canvas.removeEventListener("click", onClick);
+            cancelAnimationFrame(animationId);
         };
-    }, [hexBoard]);
+    }, [hexBoard, gameState,movableCells]);
+
 
     const normalize = (value: number) => {
         return value / hexBoard.triSize;
@@ -128,12 +142,9 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState }) => {
         const cellSize = panelSize / (hexBoard.triSize * 1.7);
         context.clearRect(0, 0, canvas.width, canvas.height);
 
+
         for (const cell of hexBoard.cells) {
             const point = domainToScreen(cell, canvas);
-            // const normalizedA = normalize(cell.a);
-            // const normalizedB = normalize(cell.b);
-            // const normalizedC = normalize(cell.c);
-
 
             const sum = cell.a + cell.b * 2;
             let color;
@@ -152,36 +163,38 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState }) => {
                 context.fillStyle = "transparent";
                 context.strokeStyle = "transparent";
             }
-
-            let size = cellSize;
             if (
                 selected &&
                 cell.a === selected.a &&
                 cell.b === selected.b &&
-                cell.c === selected.c
-            ) {
-                size = cellSize * 1;
-                context.fillStyle = "pink";
+                cell.c === selected.c &&
+                hexBoard.isInBounds(selected)
+            ){
+                context.fillStyle = "pink"
             }
 
-            drawHexagon(context, point, size);
+            movableCells.forEach(movaableCell=>{
+                if(cell.a == movaableCell.a && cell.b == movaableCell.b && cell.c == movaableCell.c){
+                    context.fillStyle = "orange"
+                }
+            });
 
+            drawHexagon(context, point, cellSize);
 
             if (gameState) {
                 gameState.forEach(piece => {
                     if (HexBoard.isCellEqual(piece.cell, cell)) {
                         const image = new Image();
-                        if(piece.color == Color.WHITE){
-                            image.src = `/white/Pawn-W.png`;
-                        }
-                        else if(piece.color == Color.BLACK){
-                            image.src = `/black/Pawn-B.png`;
-                        } else {
-                            image.src = `/red/Pawn-W.png`;
-                        }
+                        image.src = getPieceImage(piece);
                         image.style.objectFit = "cover";
                         const imageSize = 28;
-                        context.drawImage(image, point.x - (imageSize / 2), point.y - (imageSize / 2), imageSize, imageSize);
+                        context.drawImage(
+                            image,
+                            point.x - (imageSize / 2),  // centering x
+                            point.y - (imageSize / 2),  // centering y
+                            imageSize, // height
+                            imageSize  // width
+                        );
                     }
                 })
             }
@@ -191,13 +204,27 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState }) => {
 
         if (selected) {
             context.fillStyle = "black";
-            context.fillText(
-                `Selected: (${selected.a}, ${selected.b}, ${selected.c})`,
-                10,
-                20
-            );
+
+            if(hexBoard.isInBounds(selected)){
+                context.fillText(
+                    `Selected: (${selected.a}, ${selected.b}, ${selected.c})`,
+                    10,
+                    20
+                );
+            }
         }
     };
+    const getPieceImage = (piece: Piece) => {
+        const color = piece.color.toString()
+        // TODO: clean up file names
+        function capitalizeFirstLetter(val:string) {
+            return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+        }
+        const type = capitalizeFirstLetter(piece.type.toString().toLowerCase());
+        return `/${color}/${type}.png`
+    }
+
+
 
     const drawHexagon = (
         context: CanvasRenderingContext2D,
@@ -215,7 +242,7 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ size = 9, gameState }) => {
         context.stroke();
     };
 
-    return <canvas ref={canvasRef} style={{ display: "block", margin: "auto", backgroundColor: "#f0f0f0" }} />;
+    return <canvas ref={canvasRef} style={{ display: "block", margin: "auto", backgroundColor: "#ffffff" }} />;
 };
 
 export default ChessBoard;
