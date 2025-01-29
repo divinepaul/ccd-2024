@@ -1,0 +1,25 @@
+export interface HexCell {
+  a: number;
+  b: number;
+  c: number;
+}
+
+export enum PieceType {
+    KING = "king",
+    QUEEN = "queen",
+    PAWN = "pawn",
+    BISHOP = "bishop",
+    KNIGHT = "knight",
+    ROOK = "rook",
+}
+export enum Color {
+    WHITE = "white",
+    BLACK = "black",
+    RED = "red",
+}
+
+export type Piece =  {
+    type: PieceType,
+    color: Color,
+    cell: HexCell,
+}

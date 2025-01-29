@@ -31,7 +31,7 @@ function App() {
                                     <Lobby />
                                 </ProtectedRoute>
                             } />
-                            <Route path="/game" element={
+                            <Route path="/game/:gameId" element={
                                     <Game />
                             } />
                             <Route path="*" element={
