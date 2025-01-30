@@ -39,7 +39,7 @@ function App() {
                             } />
                         </Routes>
                     </BrowserRouter>
-                    <Toaster />
+                    <Toaster richColors />
                 </LobbyContext.Provider>
             </UserContext.Provider >
         </>

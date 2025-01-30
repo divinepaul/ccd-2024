@@ -1,7 +1,14 @@
-import { LoaderCircle } from "lucide-react";
+import { Color } from "@/lib/types";
+import { LoaderCircle, Swords } from "lucide-react";
 import { useEffect, useState } from "react";
 
-function PlayerTitle(props: any) {
+type PlayerTitleProps = {
+    userId: number
+    isActivePlayer ?: boolean
+    color?: Color
+}
+
+function PlayerTitle(props: PlayerTitleProps) {
     const [playerName, setPlayerName] = useState<string | null>(null);
 
     useEffect(() => {
@@ -15,7 +22,17 @@ function PlayerTitle(props: any) {
 
     return <>
         {playerName ?
-            <div className="w-full border m-2 p-2 bg-neutral-50 rounded drop-shadow-sm"> {playerName} </div>
+            <div className="flex items-center w-full border m-2 p-2 bg-neutral-50 rounded drop-shadow-sm"> 
+                {props.isActivePlayer ? 
+                    <Swords width={40}/>
+                    : null
+                }
+                {props.color ? 
+                    <img src={`/${props.color.toString().toLowerCase()}/Pawn.png`} className="w-[25px]"/>
+                    : null
+                }
+                 {playerName} 
+            </div>
             : <LoaderCircle className="animate-spin mr-3" />}
     </>
 }

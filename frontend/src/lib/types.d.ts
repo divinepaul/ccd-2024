@@ -11,6 +11,7 @@ export enum PieceType {
     BISHOP = "bishop",
     KNIGHT = "knight",
     ROOK = "rook",
+    INFILTRATOR = "infiltrator"
 }
 export enum Color {
     WHITE = "white",
