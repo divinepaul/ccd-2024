@@ -89,7 +89,6 @@ function Lobby() {
         socket.onclose = (_ev:any)=> {
             console.log(`/game/${gameId}`)
             navigate(`/game/${gameId}`);
-            console.log("socket closed");
         }
 
         socket.onmessage = (ev: any) => {
@@ -209,7 +208,6 @@ function Lobby() {
                     })}
                 </CardContent>
                 <CardFooter className="flex justify-between">
-                    <Button variant="destructive" onClick={() => { setLobby(null) }}>Leave Lobby</Button>
                     {lobby.members.length > 2 && lobby.owner == user.id ?
                         <Button onClick={() => startGame()}>Start Game</Button>
                         : <div className="flex"><LoaderCircle className="animate-spin mr-3" />
