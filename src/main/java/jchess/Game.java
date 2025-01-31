@@ -21,6 +21,9 @@
 package jchess;
 
 import jchess.core.CoreUser;
+import jchess.core.MoveOutcome;
+
+import java.util.Optional;
 
 public class Game {
     private final Settings settings;
@@ -73,5 +76,22 @@ public class Game {
      */
     public Player getActivePlayer() {
         return this.activePlayer;
+    }
+
+    public MoveOutcome makeMove(final HexCell origin, final HexCell target) {
+        if (!chessboard.isValidMove(this.activePlayer, origin, target)) {
+            return new MoveOutcome(false, null, Optional.empty());
+        }
+
+        final Optional<Piece> oldTargetPiece = target.getPiece();
+        final Piece movedPiece = origin.getPiece().get();
+
+        target.setPiece(movedPiece);
+        origin.removePiece();
+        movedPiece.onMove(origin, target);
+        this.switchActivePlayer();
+        System.out.println("move made");
+
+        return new MoveOutcome(true, movedPiece, oldTargetPiece);
     }
 }

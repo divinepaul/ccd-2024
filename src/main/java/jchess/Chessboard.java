@@ -22,7 +22,9 @@ package jchess;
 
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -36,6 +38,9 @@ public class Chessboard {
     private final int size = 9;
 
     private final List<HexCell> cells;
+    private final Map<Integer, HexCell> aRowIndex = new HashMap<>();
+    private final Map<Integer, HexCell> bRowIndex = new HashMap<>();
+    private final Map<Integer, HexCell> cRowIndex = new HashMap<>();
     private final int triSize;
     private final Settings settings;
 
@@ -86,6 +91,29 @@ public class Chessboard {
     public List<HexCell> getNeighbours(final HexCell cell) {
         return this.cells.stream()
                 .filter(cell::isNeighbour)
+                .toList();
+    }
+
+    public boolean isValidMove(final Player player, final HexCell origin, final HexCell target) {
+        if (origin.equals(target)) {
+            return false;
+        }
+        if (origin.getPiece().isEmpty()) {
+            return false;
+        }
+        final Piece piece = origin.getPiece().get();
+        if (!piece.getPlayer().equals(player)) {
+            return false;
+        }
+        if (target.isOccupiedByFriendly(player)) {
+            return false;
+        }
+        return piece.canMove(origin, target, this);
+    }
+
+    public List<HexCell> getPossibleMoves(final Player player, final HexCell origin) {
+        return this.cells.stream()
+                .filter(cell -> this.isValidMove(player, origin, cell))
                 .toList();
     }
 

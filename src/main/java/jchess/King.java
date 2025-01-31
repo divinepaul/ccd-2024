@@ -20,7 +20,7 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 public class King extends Piece {
 
@@ -29,28 +29,26 @@ public class King extends Piece {
     }
 
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        int diff = Math.abs(relativePosition.deltaBase());
+        diff += Math.abs(relativePosition.deltaLeft());
+        diff += Math.abs(relativePosition.deltaRight());
+
+        return diff == 2 || reachableOutskirt(relativePosition);
     }
 
     @Override
-    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
-        int diff = Math.abs(deltaBase);
-        diff += Math.abs(deltaLeft);
-        diff += Math.abs(deltaRight);
-
-        return diff == 2 || reachableOutskirt(deltaBase, deltaRight, deltaLeft);
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        // nothing to do
     }
 
-    private boolean reachableOutskirt(final int deltaBase, final int deltaRight, final int deltaLeft) {
-        if (Math.abs(deltaBase) == 2 && Math.abs(deltaRight) == 1 && Math.abs(deltaLeft) == 1) {
+    private boolean reachableOutskirt(final RelativePosition relativePosition) {
+        if (Math.abs(relativePosition.deltaBase()) == 2 && Math.abs(relativePosition.deltaRight()) == 1 && Math.abs(relativePosition.deltaLeft()) == 1) {
             return true;
         }
-        if (Math.abs(deltaBase) == 1 && Math.abs(deltaRight) == 2 && Math.abs(deltaLeft) == 1) {
+        if (Math.abs(relativePosition.deltaBase()) == 1 && Math.abs(relativePosition.deltaRight()) == 2 && Math.abs(relativePosition.deltaLeft()) == 1) {
             return true;
         }
-        return Math.abs(deltaBase) == 1 && Math.abs(deltaRight) == 1 && Math.abs(deltaLeft) == 2;
+        return Math.abs(relativePosition.deltaBase()) == 1 && Math.abs(relativePosition.deltaRight()) == 1 && Math.abs(relativePosition.deltaLeft()) == 2;
     }
 }

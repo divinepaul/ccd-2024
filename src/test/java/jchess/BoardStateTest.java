@@ -15,13 +15,22 @@ public class BoardStateTest {
         final Game game = new Game(white, black, red);
 
         for (final Color color : Color.values()) {
-            final long kings = game.getChessboard().getCells().stream()
-                    .flatMap(cell -> cell.getPiece().stream())
-                    .filter(piece -> piece.getType() == PieceType.KING)
-                    .filter(king -> king.getPlayer().getColor() == color)
-                    .count();
-
-            Assertions.assertEquals(1, kings, String.format("Expected 1 %s king, but board has %d", color, kings));
+            testPieceCount(game, PieceType.KING, color, 1);
+            testPieceCount(game, PieceType.QUEEN, color, 1);
+            testPieceCount(game, PieceType.KNIGHT, color, 2);
+            testPieceCount(game, PieceType.BISHOP, color, 3);
+            testPieceCount(game, PieceType.ROOK, color, 2);
+            testPieceCount(game, PieceType.PAWN, color, 19);
         }
+    }
+
+    private static void testPieceCount(final Game game, final PieceType pieceType, final Color color, final int expected) {
+        final long count = game.getChessboard().getCells().stream()
+                .flatMap(cell -> cell.getPiece().stream())
+                .filter(piece -> piece.getType() == pieceType)
+                .filter(king -> king.getPlayer().getColor() == color)
+                .count();
+
+        Assertions.assertEquals(expected, count, String.format("Expected %d %s %s, but board has %d", expected, color, pieceType, count));
     }
 }

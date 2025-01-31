@@ -35,6 +35,7 @@ public class LobbySocket extends Websocket {
                 .map(lobbyId -> CoreModel.getModel().getLobby(lobbyId))
                 .flatMap(lobby -> Result.fromOptional(lobby, HttpError.LOBBY_NOT_FOUND))
                 .map(lobby -> {
+                    session.setMaxIdleTimeout(120_000);
                     lobby.addSession(session);
                     return lobby;
                 });

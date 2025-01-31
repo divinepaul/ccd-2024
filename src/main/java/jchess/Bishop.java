@@ -20,7 +20,7 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 /**
  * Class to represent a chess pawn bishop
@@ -31,22 +31,64 @@ public class Bishop extends Piece {
         super(player, PieceType.BISHOP);
     }
 
-    /**
-     * Annotation to superclass Piece changing Bishop's location
-     * 
-     * @return ArrayList with new possition of piece
-     */
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        return Bishop.canReach(relativePosition, isOccupied);
     }
 
     @Override
-    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
-        // TODO implement
-        return false;
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        // nothing to do
     }
 
+    public static boolean canReach(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (Bishop.isDiagonal(relativePosition.deltaBase(), relativePosition.deltaRight(), relativePosition.deltaLeft()))
+            return noObstaclesInPath(relativePosition, isOccupied);
+        if (Bishop.isDiagonal(relativePosition.deltaBase(), relativePosition.deltaLeft(), relativePosition.deltaRight()))
+            return noObstaclesInPath(relativePosition, isOccupied);
+
+        if (Bishop.isDiagonal(relativePosition.deltaRight(), relativePosition.deltaBase(), relativePosition.deltaLeft()))
+            return noObstaclesInPath(relativePosition, isOccupied);
+        if (Bishop.isDiagonal(relativePosition.deltaRight(), relativePosition.deltaLeft(), relativePosition.deltaBase()))
+            return noObstaclesInPath(relativePosition, isOccupied);
+
+        if (Bishop.isDiagonal(relativePosition.deltaLeft(), relativePosition.deltaBase(), relativePosition.deltaRight()))
+            return noObstaclesInPath(relativePosition, isOccupied);
+        return Bishop.isDiagonal(relativePosition.deltaLeft(), relativePosition.deltaRight(), relativePosition.deltaBase())
+                && noObstaclesInPath(relativePosition, isOccupied);
+    }
+
+    private static boolean isDiagonal(final int x, final int y, final int z) {
+        if (x == 0 || y == 0 || z == 0) {
+            return false;
+        }
+        if (x % 2 != 0) {
+            return false;
+        }
+
+        return Math.abs(x / y) == 2 && Math.abs(x / z) == 2;
+    }
+
+    private static boolean noObstaclesInPath(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        final int min = Math.min(Math.min(Math.abs(relativePosition.deltaBase()), Math.abs(relativePosition.deltaRight())), Math.abs(relativePosition.deltaLeft()));
+        for (int i = 1; i < min; i++) {
+            final int dbase = offset(relativePosition.deltaBase(), (Math.abs(relativePosition.deltaBase()) == min) ? i : 2 * i);
+            final int right = offset(relativePosition.deltaRight(), (Math.abs(relativePosition.deltaRight()) == min) ? i : 2 * i);
+            final int left = offset(relativePosition.deltaLeft(), (Math.abs(relativePosition.deltaLeft()) == min) ? i : 2 * i);
+
+            if (isOccupied.test(new RelativePosition(dbase, right, left))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static int offset(final int original, final int i) {
+        if (original > 0) {
+            return original - i;
+        }
+
+        return original + i;
+    }
 }

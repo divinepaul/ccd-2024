@@ -20,8 +20,7 @@
  */
 package jchess;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Class to represent a piece (any kind) - this class should be extended to
@@ -36,33 +35,40 @@ public abstract class Piece {
         this.type = type;
     }
 
-    public List<HexCell> getValidMoves() {
-        return this.allMoves().stream()
-                .filter(cell -> cell.isOccupiedByFriendly(this.player))
-                .toList();
-    }
-
-    abstract public ArrayList<HexCell> allMoves();
-
     /*
      * player dependent coordinate view, allows for player independent move function.
      */
-    abstract public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe);
+    abstract boolean reachable(final RelativePosition delta, final Predicate<RelativePosition> isOccupied);
 
-    /**
-     * Method to check if a piece can move to a cell
-     * 
-     * @param target
-     * @return true if a piece can move to a square
-     */
-    boolean canMoveTo(HexCell target) {
-        ArrayList<HexCell> moves = this.allMoves();
-        for (HexCell cell : moves) {
-            if (cell.equals(target)) {
-                return true;
+    abstract void onMove(final HexCell oldCell, final HexCell newCell);
+
+    public boolean canMove(final HexCell origin, final HexCell target, final Chessboard chessboard) {
+        final int da = target.getA() - origin.getA();
+        final int db = target.getB() - origin.getB();
+        final int dc = target.getC() - origin.getC();
+
+        final Predicate<RelativePosition> isOccupied = rel -> {
+            final HexCell cell = switch (this.getPlayer().getColor()) {
+                case WHITE ->
+                        chessboard.getHexCell(origin.getA() + rel.deltaRight(), origin.getB() + rel.deltaBase(), origin.getC() + rel.deltaLeft());
+                case BLACK ->
+                        chessboard.getHexCell(origin.getA() + rel.deltaBase(), origin.getB() + rel.deltaLeft(), origin.getC() + rel.deltaRight());
+                default ->
+                        chessboard.getHexCell(origin.getA() + rel.deltaLeft(), origin.getB() + rel.deltaRight(), origin.getC() + rel.deltaBase());
+            };
+
+            if (cell.getPiece().isPresent()) {
+                System.out.println("WEEEWOOO " + cell);
             }
-        }
-        return false;
+
+            return cell.getPiece().isPresent();
+        };
+
+        return switch (this.getPlayer().getColor()) {
+            case WHITE -> this.reachable(new RelativePosition(db, da, dc), isOccupied);
+            case BLACK -> this.reachable(new RelativePosition(da, dc, db), isOccupied);
+            default -> this.reachable(new RelativePosition(dc, db, da), isOccupied);
+        };
     }
 
     public PieceType getType() {
@@ -76,4 +82,7 @@ public abstract class Piece {
     public String getNotation() {
         return this.type.notation;
     }
+}
+
+record RelativePosition(int deltaBase, int deltaRight, int deltaLeft) {
 }

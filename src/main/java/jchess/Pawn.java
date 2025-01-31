@@ -20,7 +20,7 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 public class Pawn extends Piece {
     private boolean firstMove = true;
@@ -29,44 +29,38 @@ public class Pawn extends Piece {
         super(player, PieceType.PAWN);
     }
 
-    /**
-     * Annotation to superclass Piece changing pawns location
-     * 
-     * @return ArrayList with new possition of piece
-     */
-    @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
-    }
-
-    void setMoved() {
-        this.firstMove = false;
-    }
-
     /*
      * Reaches all pieces that are to the front-left or front-right of it, except for the first turn
      */
     @Override
-    public boolean reachable(final int deltaBase, final int deltaRight, final int deltaLeft, final boolean occupiedByFoe) {
-        if (occupiedByFoe) {
-            return reachableFoe(deltaBase, deltaRight, deltaLeft);
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (isOccupied.test(relativePosition)) {
+            return reachableFoe(relativePosition);
         }
 
-        return reachableEmpty(deltaBase, deltaRight, deltaLeft);
+        return reachableEmpty(relativePosition, isOccupied);
     }
 
-    private boolean reachableFoe(final int deltaBase, final int deltaRight, final int deltaLeft) {
-        return deltaBase == 1 && (deltaRight == -2 || deltaLeft == -2);
+    @Override
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        this.firstMove = false;
     }
 
-    private boolean reachableEmpty(final int deltaBase, final int deltaRight, final int deltaLeft) {
-        if (deltaBase == 1 && (deltaRight == -1 || deltaLeft == -1)) {
+    private boolean reachableFoe(final RelativePosition relativePosition) {
+        return relativePosition.deltaBase() == 1 && (relativePosition.deltaRight() == -2 || relativePosition.deltaLeft() == -2);
+    }
+
+    private boolean reachableEmpty(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (relativePosition.deltaBase() == 1 && (relativePosition.deltaRight() == -1 || relativePosition.deltaLeft() == -1)) {
             return true;
         }
         if (this.firstMove) {
-            return deltaBase == 2 && (deltaRight == -2 || deltaLeft == -2);
+            if (relativePosition.deltaBase() == 2 && relativePosition.deltaRight() == -2) {
+                return !isOccupied.test(new RelativePosition(1, -1, relativePosition.deltaLeft()));
+            }
+            if (relativePosition.deltaBase() == 2 && relativePosition.deltaLeft() == -2) {
+                return !isOccupied.test(new RelativePosition(1, relativePosition.deltaRight(), -1));
+            }
         }
         return false;
     }
