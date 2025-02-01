@@ -12,7 +12,8 @@ public enum CommPieceType {
     KNIGHT,
     BISHOP,
     QUEEN,
-    KING;
+    KING,
+    INFILTRATOR;
 
     private static final Map<PieceType, CommPieceType> PIECE_MAPPING = new HashMap<>();
 
@@ -23,6 +24,7 @@ public enum CommPieceType {
         PIECE_MAPPING.put(PieceType.BISHOP, BISHOP);
         PIECE_MAPPING.put(PieceType.QUEEN, QUEEN);
         PIECE_MAPPING.put(PieceType.KING, KING);
+        PIECE_MAPPING.put(PieceType.INFILTRATOR, INFILTRATOR);
     }
 
     public static Optional<CommPieceType> fromPieceType(final PieceType pieceType) {

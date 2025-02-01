@@ -44,20 +44,15 @@ public class Chessboard {
     private final int triSize;
     private final Settings settings;
 
-    /**
-     * Chessboard class constructor
-     *
-     * @param settings reference to Settings class object for this chessboard
-     */
-    public Chessboard(final Settings settings) {
-        this.settings = settings;
+    public Chessboard(final Game game) {
+        this.settings = game.getSettings();
         this.triSize = 3 * size - 2;
 
         this.cells = this.initializeBoard();
 
         final BoardLoader loader;
         try {
-            loader = new BoardLoader(this.settings);
+            loader = new BoardLoader(game);
             this.setPieces(loader.load(INIT_BOARD));
         } catch (final URISyntaxException e) {
             e.printStackTrace();

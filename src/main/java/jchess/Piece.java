@@ -26,7 +26,7 @@ import java.util.function.Predicate;
  * Class to represent a piece (any kind) - this class should be extended to
  * represent pawn, bishop etc.
  */
-public abstract class Piece {
+public abstract class Piece implements Comparable<Piece> {
     private final Player player;
     private final PieceType type;
 
@@ -79,8 +79,9 @@ public abstract class Piece {
         return this.player;
     }
 
-    public String getNotation() {
-        return this.type.notation;
+    @Override
+    public int compareTo(final Piece o) {
+        return Integer.compare(this.type.value, o.type.value);
     }
 }
 
