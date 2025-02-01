@@ -21,25 +21,19 @@
 package jchess;
 
 import jchess.core.CoreUser;
+import jchess.core.MoveOutcome;
 
-/**
- * Class responsible for the starts of new games, loading games,
- * saving it, and for ending it.
- * This class is also responsible for appoing player with have
- * a move at the moment
- */
+import java.util.Optional;
+
 public class Game {
-
     private final Settings settings;
     private final Chessboard chessboard;
     private Player activePlayer;
-    private Moves moves;
 
     public Game(final CoreUser userWhite, final CoreUser userBlack, final CoreUser userRed) {
-        this.moves = new Moves(this);
         settings = new Settings(userWhite, userBlack, userRed);
         this.activePlayer = this.settings.getPlayer(Color.WHITE);
-        chessboard = new Chessboard(this.settings, this.moves);
+        chessboard = new Chessboard(this.settings);
     }
 
     public Player getPlayerWhite() {
@@ -62,32 +56,6 @@ public class Game {
         return this.chessboard;
     }
 
-    public Moves getMoves() {
-        return this.moves;
-    }
-
-    /**
-     * Method to Start new game
-     *
-     */
-    public void newGame() {
-
-        // TODO: implement the rest.
-        chessboard.setPieces(settings.getPlayer(Color.WHITE), settings.getPlayer(Color.BLACK),
-                settings.getPlayer(Color.RED));
-        activePlayer = settings.getPlayer(Color.WHITE);
-    }
-
-    /**
-     * Method to end game
-     * 
-     * @param message what to show player(s) at end of the game (for example "draw",
-     *                "black wins" etc.)
-     */
-    public void endGame(String message) {
-        System.out.println(message);
-    }
-
     /**
      * Method to swich active players after move
      */
@@ -108,5 +76,22 @@ public class Game {
      */
     public Player getActivePlayer() {
         return this.activePlayer;
+    }
+
+    public MoveOutcome makeMove(final HexCell origin, final HexCell target) {
+        if (!chessboard.isValidMove(this.activePlayer, origin, target)) {
+            return new MoveOutcome(false, null, Optional.empty());
+        }
+
+        final Optional<Piece> oldTargetPiece = target.getPiece();
+        final Piece movedPiece = origin.getPiece().get();
+
+        target.setPiece(movedPiece);
+        origin.removePiece();
+        movedPiece.onMove(origin, target);
+        this.switchActivePlayer();
+        System.out.println("move made");
+
+        return new MoveOutcome(true, movedPiece, oldTargetPiece);
     }
 }

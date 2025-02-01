@@ -21,20 +21,54 @@
 
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 public class Rook extends Piece {
 
-    Rook(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.ROOK);// call initializer of super type: Piece
-
+    Rook(final Player player) {
+        super(player, PieceType.ROOK);// call initializer of super type: Piece
     }
 
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        return Rook.canReach(relativePosition, isOccupied);
     }
 
+    @Override
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        // nothing to do
+    }
+
+    public static boolean canReach(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (relativePosition.deltaBase() != 0 && relativePosition.deltaRight() != 0 && relativePosition.deltaLeft() != 0) {
+            return false;
+        }
+
+        return Rook.noObstaclesInPath(relativePosition, isOccupied);
+    }
+
+    private static boolean noObstaclesInPath(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        for (int i = 1; i < Math.max(Math.max(relativePosition.deltaBase(), relativePosition.deltaRight()), relativePosition.deltaLeft()); i++) {
+            final int dbase = offset(relativePosition.deltaBase(), i);
+            final int right = offset(relativePosition.deltaRight(), i);
+            final int left = offset(relativePosition.deltaLeft(), i);
+
+            if (isOccupied.test(new RelativePosition(dbase, right, left))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int offset(final int original, final int i) {
+        if (original == 0) {
+            return original;
+        }
+
+        if (original > 0) {
+            return original - i;
+        }
+
+        return original + i;
+    }
 }

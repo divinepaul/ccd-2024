@@ -20,7 +20,7 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 /**
  * Class to represent a queen piece
@@ -28,15 +28,21 @@ import java.util.ArrayList;
  */
 public class Queen extends Piece {
 
-    Queen(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.QUEEN);
+    Queen(final Player player) {
+        super(player, PieceType.QUEEN);
     }
 
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (Rook.canReach(relativePosition, isOccupied)) {
+            return true;
+        }
+
+        return Bishop.canReach(relativePosition, isOccupied);
     }
 
+    @Override
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        // nothing to do
+    }
 }

@@ -20,27 +20,48 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 public class Pawn extends Piece {
+    private boolean firstMove = true;
 
-    public Pawn(final Chessboard chessboard, final Player player) {
-        super(chessboard, player, PieceType.PAWN);
+    public Pawn(final Player player) {
+        super(player, PieceType.PAWN);
     }
 
-    /**
-     * Annotation to superclass Piece changing pawns location
-     * 
-     * @return ArrayList with new possition of piece
+    /*
+     * Reaches all pieces that are to the front-left or front-right of it, except for the first turn
      */
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (isOccupied.test(relativePosition)) {
+            return reachableFoe(relativePosition);
+        }
+
+        return reachableEmpty(relativePosition, isOccupied);
     }
 
-    void promote(Piece newPiece) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    @Override
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        this.firstMove = false;
+    }
+
+    private boolean reachableFoe(final RelativePosition relativePosition) {
+        return relativePosition.deltaBase() == 1 && (relativePosition.deltaRight() == -2 || relativePosition.deltaLeft() == -2);
+    }
+
+    private boolean reachableEmpty(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        if (relativePosition.deltaBase() == 1 && (relativePosition.deltaRight() == -1 || relativePosition.deltaLeft() == -1)) {
+            return true;
+        }
+        if (this.firstMove) {
+            if (relativePosition.deltaBase() == 2 && relativePosition.deltaRight() == -2) {
+                return !isOccupied.test(new RelativePosition(1, -1, relativePosition.deltaLeft()));
+            }
+            if (relativePosition.deltaBase() == 2 && relativePosition.deltaLeft() == -2) {
+                return !isOccupied.test(new RelativePosition(1, relativePosition.deltaRight(), -1));
+            }
+        }
+        return false;
     }
 }

@@ -54,6 +54,11 @@ public class HexCell {
         return diff == 2;
     }
 
+    boolean isOccupiedByFriendly(final Player player) {
+        return this.piece.map(p -> p.getPlayer().equals(player))
+                .orElse(false);
+    }
+
     @Override
     public boolean equals(Object object) {
         if (object instanceof HexCell) {

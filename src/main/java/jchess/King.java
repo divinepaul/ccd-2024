@@ -20,59 +20,35 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 public class King extends Piece {
 
-    public King(final Chessboard chessboard, final Player player) {
-        super(chessboard, player, PieceType.KING);
+    public King(final Player player) {
+        super(player, PieceType.KING);
     }
 
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        int diff = Math.abs(relativePosition.deltaBase());
+        diff += Math.abs(relativePosition.deltaLeft());
+        diff += Math.abs(relativePosition.deltaRight());
+
+        return diff == 2 || reachableOutskirt(relativePosition);
     }
 
-    /**
-     * Method to check is the king is checked
-     * 
-     * @return bool true if king is not save, else returns false
-     */
-    public boolean isChecked() {
-        return !isSafe(this.getCell());
+    @Override
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        // nothing to do
     }
 
-    /**
-     * Method to check is the king is checked or stalemated
-     * 
-     * @return int 0 if nothing, 1 if checkmate, else returns 2
-     */
-    public int isCheckmatedOrStalemated() {
-        return 0;
-    }
-
-    /**
-     * Method to check is the king is checked by an opponent
-     * 
-     * @param cell Cell where is a king
-     * @return bool true if king is save, else returns false
-     */
-    private boolean isSafe(HexCell cell) {
-
-        // TODO: implement this.
-        return true;
-    }
-
-    /**
-     * Method to check will the king be safe when move
-     * 
-     * @return bool true if king is save, else returns false
-     */
-    public boolean willBeSafeWhenMoveOtherPiece(HexCell from, HexCell to) {
-
-        // TODO: implement this
-        return false;
+    private boolean reachableOutskirt(final RelativePosition relativePosition) {
+        if (Math.abs(relativePosition.deltaBase()) == 2 && Math.abs(relativePosition.deltaRight()) == 1 && Math.abs(relativePosition.deltaLeft()) == 1) {
+            return true;
+        }
+        if (Math.abs(relativePosition.deltaBase()) == 1 && Math.abs(relativePosition.deltaRight()) == 2 && Math.abs(relativePosition.deltaLeft()) == 1) {
+            return true;
+        }
+        return Math.abs(relativePosition.deltaBase()) == 1 && Math.abs(relativePosition.deltaRight()) == 1 && Math.abs(relativePosition.deltaLeft()) == 2;
     }
 }

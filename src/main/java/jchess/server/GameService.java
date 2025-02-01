@@ -118,6 +118,8 @@ public class GameService {
                     move.oldPiece().ifPresentOrElse(piece -> {
                         if (piece.getType() == PieceType.KING) {
                             this.endGame(wrapper.game(), move.movedPiece().getPlayer(), piece.getPlayer());
+                        } else {
+                            GameSocket.multicast(wrapper.game(), new SocketMessage(snapshot, SocketMessageType.GAME_UPDATE));
                         }
                     }, () -> GameSocket.multicast(wrapper.game(), new SocketMessage(snapshot, SocketMessageType.GAME_UPDATE)));
 
