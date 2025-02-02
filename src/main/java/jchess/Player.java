@@ -32,8 +32,6 @@ public class Player implements Serializable {
     private final CoreUser user;
     private final Color color;
 
-    boolean goDown;
-
     public Player(final CoreUser user, final Color color) {
         this.user = user;
         this.color = color;
