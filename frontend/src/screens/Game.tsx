@@ -1,196 +1,284 @@
+import { useEffect, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useLobby } from '@/lib/lobbyContext';
+import PlayerTitle from '@/components/PlayerTitle';
+import ChessBoard from '@/components/ChessBoard';
+import { Color, HexCell, Piece, PieceType } from '@/lib/types.d';
+import { useUser } from '@/lib/userContext';
+import { toast } from 'sonner';
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
-import { useContext, useEffect, useRef } from "react"
-import { Navigate } from "react-router-dom"
-import LobbyContext from "@/lib/lobbyContext"
-import PlayerTitle from "@/components/PlayerTitle";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
-
-
-type Point = {
-    x: number;
-    y: number;
-};
-
-type HexCell = {
+/**
+ * Type definition for game details received from the server.
+ */
+type GameDetails = {
+  activeUserId: number;
+  userIdRed: number;
+  userIdBlack: number;
+  userIdWhite: number;
+  occupiedCells: {
     a: number;
     b: number;
     c: number;
+    piece: {
+      piece: string;
+      userId: number;
+    };
+  }[];
 };
 
-type HexBoard = {
-    cells: HexCell[];
-    size: number;
-    triSize: number;
-};
-
-
+/**
+ * Main Game component for handling game logic, state, and user interactions.
+ */
 function Game() {
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
-    const MARGIN = 0;
-    const BOARD_COLORS = ['#eee', '#AAA', '#666'];
-    const SELECTION_COLOR = '#f00';
+  const [user, _setUser] = useUser();
+  const [lobby, setLobby] = useLobby();
+  const [gameState, setgameState] = useState<Piece[]>();
+  const [movableCells, setMovableCells] = useState<HexCell[]>([]);
+  const [lastSelectedCell, setLastSelectedCell] = useState<HexCell | null>();
+  const [activeUserId, setActiveUserId] = useState<number | null>();
 
-    //let [user, setUser] = useContext(UserContext);
-    let [lobby, _setLobby] = useContext(LobbyContext);
+  const [whitePlayerId, setWhitePlayerId] = useState<number | null>();
+  const [blackPlayerId, setBlackPlayerId] = useState<number | null>();
+  const [isGameOver, setGameOver] = useState<boolean>(false);
+  const [leaderBoard, setLeaderBoard] = useState<number[] | null>(null);
 
-    let selected: HexCell | null = null;
-    const createBoard = (size: number): HexBoard => {
-        const cells: HexCell[] = [];
-        const triSize = 3 * size - 2;
+  let socket: WebSocket | null = null;
+  const navigate = useNavigate();
+  const params = useParams();
+  const gameId = params.gameId;
 
-        for (let a = 0; a < triSize - size + 1; a++) {
-            for (let b = 0; b < triSize - a; b++) {
-                const c = triSize - a - b;
-                if (b > 2 * size - 2 || c > 2 * size - 1) continue;
-                cells.push({ a, b, c: triSize - a - b - 1 });
-            }
-        }
+  const socketUrl = `/3chess/socket/game/${gameId}`;
+  let reconnectAttempts = 0;
+  const maxReconnectAttempts = 10;
+  const reconnectDelay = 2000;
 
-        return { size, cells, triSize };
-    };
-    let board: HexBoard = createBoard(9);
+  /**
+   * Establishes a WebSocket connection and handles incoming messages.
+   */
+  const connectSocket = (): void => {
+    socket = new WebSocket(socketUrl);
 
-    const getPanelSize = (): number => {
-        const canvas = canvasRef.current;
-        return canvas ? Math.min(canvas.width, canvas.height) - 2 * MARGIN : 0;
-    };
-
-    const toScreenCoords = (cell: HexCell, hexSize: number, panelSize: number, cellSize: number): Point => {
-        const yOffset = (Math.sqrt(3) / 2) * panelSize;
-
-        const x = MARGIN + (cell.a / hexSize) * panelSize + (cell.b * cellSize) / 2 - (cellSize * hexSize) / 5;
-        const y = MARGIN + (1 - cell.b / hexSize) * yOffset;
-
-        return { x, y };
+    socket.onopen = () => {
+      reconnectAttempts = 0;
     };
 
-    const distSq = (point1: Point, point2: Point): number => {
-        const dx = point1.x - point2.x;
-        const dy = point1.y - point2.y;
-        return dx * dx + dy * dy;
+    socket.onclose = (event) => {
+      if (!event.wasClean) {
+        attemptReconnect();
+      }
     };
 
-    const getClosestCell = (position: Point): HexCell | null => {
-        const panelSize = getPanelSize();
-        const cellSize = panelSize / (2 * board.size + 2);
+    socket.onmessage = (ev: MessageEvent) => {
+      type SocketMessage = {
+        type: string;
+      };
+      const message: SocketMessage = JSON.parse(ev.data);
 
-        let minDist = Number.MAX_SAFE_INTEGER;
-        let minCell: HexCell | null = null;
+      if (message.type === 'GAME_START' || message.type === 'GAME_UPDATE') {
+        type SocketMessageWithGameState = SocketMessage & { payload: GameDetails };
+        const gameMessage: SocketMessageWithGameState = JSON.parse(ev.data);
+        const gameDetails = gameMessage.payload;
 
-        board.cells.forEach((cell) => {
-            const cellPosition = toScreenCoords(cell, board.size, panelSize, cellSize);
-            const d = distSq(position, cellPosition);
-
-            if (d < minDist) {
-                minDist = d;
-                minCell = cell;
-            }
-        });
-
-
-        return minCell;
-    };
-
-    const onMouseClick = (event: MouseEvent) => {
-        if (event.button !== 0 || !board) return;
-
-        const canvas = canvasRef.current;
-        if (canvas) {
-            const rect = canvas.getBoundingClientRect();
-            const position: Point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-
-            selected = getClosestCell(position);
-            drawBoard();
-        }
-    };
-
-    const drawBoard = () => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        draw(ctx);
-    };
-
-    const draw = (ctx: CanvasRenderingContext2D) => {
-        const panelSize = getPanelSize();
-        const cellSize = panelSize / (2 * board.size);
-
-        const radius = cellSize / 2;
-        const ru = (Math.sqrt(3) / 2) * radius;
-
-        board.cells.forEach((cell) => {
-            const center = toScreenCoords(cell, 2 * board.size, panelSize, cellSize);
-            ctx.fillStyle = BOARD_COLORS[(cell.a + cell.b * 2) % 3];
-
-            if (cell === selected) {
-                ctx.fillStyle = SELECTION_COLOR;
-            }
-
-            ctx.beginPath();
-
-            for (let i = 29; i < 359; i += 60) {
-                const x = (radius + radius - ru) * Math.cos((i * Math.PI) / 180) + center.x;
-                const y = (radius + radius - ru) * Math.sin((i * Math.PI) / 180) + center.y;
-                ctx.lineTo(x, y);
-            }
-
-            ctx.closePath();
-            ctx.fill();
-
-            if (cell === selected) {
-                ctx.fillStyle = '#0f0';
-                ctx.fillRect(center.x, center.y, 2, 2);
-            }
-        });
-    };
-
-
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (canvas) {
-            canvas.addEventListener('click', onMouseClick);
-            drawBoard();
-        }
-
-        return () => {
-            if (canvas) canvas.removeEventListener('click', onMouseClick);
+        setActiveUserId(gameDetails.activeUserId);
+        setBlackPlayerId(gameDetails.userIdBlack);
+        setWhitePlayerId(gameDetails.userIdWhite);
+        setPieces(gameDetails);
+      } else if (message.type === 'GAME_OVER') {
+        type GameDetailsWithPlayerIds = GameDetails & {
+          checkingPlayerId: number;
+          checkedPlayerId: number;
         };
-    }, []);
+        type SocketMessageWithGameState = SocketMessage & { payload: GameDetailsWithPlayerIds };
+        const message: SocketMessageWithGameState = JSON.parse(ev.data);
+        const gameDetails = message.payload;
 
-    return <div className="w-full h-full flex items-center justify-center flex-col">
-        {!lobby ? <Navigate to="/lobby" />
-            :
-            <div className="flex justify-center items-center">
-                <div className="w-1/2">
-                    <canvas ref={canvasRef} />
-                </div>
-                <Card className="w-1/4">
-                    <CardHeader>
-                        <CardTitle>Players</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {lobby.members.map((member: any, _i: number) => {
-                            return <PlayerTitle userId={member} /> 
-                        })}
-                    </CardContent>
-                </Card>
-            </div>
+        setPieces(gameDetails);
+
+        const secondPlaceId = lobby!.userIds.find(
+          (id) => id !== gameDetails.checkingPlayerId && id !== gameDetails.checkedPlayerId
+        );
+
+        const leaderBoard = [gameDetails.checkingPlayerId, secondPlaceId!, gameDetails.checkedPlayerId];
+        setLeaderBoard(leaderBoard);
+        setGameOver(true);
+      }
+    };
+
+    socket.onerror = (error) => {
+      console.error('WebSocket error:', error);
+      socket?.close();
+    };
+  };
+
+  /**
+   * Updates the current game state with the provided game details.
+   * @param gameDetails GameDetails containing updated game information.
+   */
+  const setPieces = (gameDetails: GameDetails): void => {
+    const pieces: Piece[] = [];
+    const userIdBlack = gameDetails.userIdBlack || blackPlayerId;
+    const userIdWhite = gameDetails.userIdWhite || whitePlayerId;
+
+    gameDetails.occupiedCells.forEach((cell) => {
+      const piece: Piece = {
+        cell: { a: cell.a, b: cell.b, c: cell.c },
+        type: PieceType[cell.piece.piece as keyof typeof PieceType],
+        color: userIdtoColor(cell.piece.userId, userIdWhite!, userIdBlack!),
+      };
+      pieces.push(piece);
+    });
+    setgameState(pieces);
+  };
+
+  /**
+   * Converts userId to corresponding player color.
+   * @param userId ID of the user.
+   * @param whitePlayerId ID of the white player.
+   * @param blackPlayerId ID of the black player.
+   * @returns Corresponding player color.
+   */
+  const userIdtoColor = (userId: number, whitePlayerId: number, blackPlayerId: number): Color => {
+    if (userId === whitePlayerId) {
+      return Color.WHITE;
+    } else if (userId === blackPlayerId) {
+      return Color.BLACK;
+    } else {
+      return Color.RED;
+    }
+  };
+
+  /**
+   * Attempts to reconnect to the WebSocket server with exponential backoff.
+   */
+  const attemptReconnect = (): void => {
+    if (reconnectAttempts < maxReconnectAttempts) {
+      reconnectAttempts++;
+      setTimeout(connectSocket, reconnectDelay);
+    } else {
+      toast.error('Server Connection lost');
+    }
+  };
+
+  useEffect(() => {
+    connectSocket();
+  }, [gameId]);
+
+  /**
+   * Handles cell selection and sends requests to move pieces.
+   * @param cell Selected HexCell.
+   */
+  const onCellSelect = async (cell: HexCell): Promise<void> => {
+    for (let i = 0; i < movableCells.length; i++) {
+      const availableCell = movableCells[i];
+      if (availableCell.a === cell.a && availableCell.b === cell.b && availableCell.c === cell.c) {
+        const res = await fetch('/3chess/api/game/moves/select', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            auth: user!.auth,
+            gameId: Number(gameId),
+            userId: user!.id,
+            origin: lastSelectedCell,
+            target: cell,
+          }),
+        });
+
+        if (res.status === 200) {
+          setLastSelectedCell(null);
+          setMovableCells([]);
         }
+        return;
+      }
+    }
+
+    const res = await fetch('/3chess/api/game/moves/search', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        auth: user!.auth,
+        gameId: Number(gameId),
+        cell: cell,
+        userId: user!.id,
+      }),
+    });
+
+    const json = await res.json();
+    if (res.status === 200) {
+      setLastSelectedCell(cell);
+      setMovableCells(json.targets);
+    } else {
+      toast.warning('Not your turn yet!');
+    }
+  };
+
+  return (
+    <div className="w-full h-full flex items-center justify-center flex-col">
+      {!lobby ? (
+        <Navigate to="/lobby" />
+      ) : (
+        <div className="flex justify-center items-center">
+          <div className="w-full">
+            <ChessBoard gameState={gameState} onCellSelect={onCellSelect} movableCells={movableCells!} />
+          </div>
+          <div className="w-1/4 absolute top-0 right-0">
+            <div className="flex">
+              {lobby.userIds.map((member: number, i: number) => (
+                <PlayerTitle
+                  key={i}
+                  isActivePlayer={activeUserId === member}
+                  color={userIdtoColor(member, whitePlayerId!, blackPlayerId!)}
+                  userId={member}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {leaderBoard !== null ? (
+        <AlertDialog open={isGameOver && leaderBoard !== null && leaderBoard!.length > 0}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Game Over!</AlertDialogTitle>
+              <AlertDialogDescription>
+                {leaderBoard.map((member: number, i: number) => (
+                  <div className="flex items-center" key={i}>
+                    <p className="font-bold">{i + 1}.</p>
+                    <PlayerTitle
+                      isActivePlayer={false}
+                      color={userIdtoColor(member, whitePlayerId!, blackPlayerId!)}
+                      userId={member}
+                    />
+                  </div>
+                ))}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogAction
+                onClick={() => {
+                  setLobby(null);
+                  navigate('/lobby');
+                }}>
+                New Game
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      ) : null}
     </div>
-
+  );
 }
-
 
 export default Game;

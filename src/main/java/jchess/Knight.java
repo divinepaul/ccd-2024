@@ -20,22 +20,47 @@
  */
 package jchess;
 
-import java.util.ArrayList;
+import java.util.function.Predicate;
 
 /**
  * Class to represent a chess pawn knight
  */
 public class Knight extends Piece {
 
-    Knight(Chessboard chessboard, Player player) {
-        super(chessboard, player, PieceType.KNIGHT);
+    Knight(final Player player) {
+        super(player, PieceType.KNIGHT);
     }
 
     @Override
-    public ArrayList<HexCell> allMoves() {
-        ArrayList<HexCell> list = new ArrayList<HexCell>();
-        // TODO: implment this
-        return list;
+    public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
+        final int absBase = Math.abs(relativePosition.deltaBase());
+        final int absRight = Math.abs(relativePosition.deltaRight());
+        final int absLeft = Math.abs(relativePosition.deltaLeft());
+
+        if (absBase + absLeft + absRight != 6) {
+            return false;
+        }
+
+        if (absBase == 3 && absRight == 2) {
+            return true;
+        }
+        if (absBase == 3 && absRight == 1) {
+            return true;
+        }
+        if (absBase == 2 && absRight == 3) {
+            return true;
+        }
+        if (absBase == 2 && absRight == 1) {
+            return true;
+        }
+        if (absBase == 1 && absRight == 3) {
+            return true;
+        }
+        return absBase == 1 && absRight == 2;
     }
 
+    @Override
+    void onMove(final HexCell oldCell, final HexCell newCell) {
+        // nothing to do
+    }
 }

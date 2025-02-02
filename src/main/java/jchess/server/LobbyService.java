@@ -11,14 +11,16 @@ import jchess.communication.in.JsonDeserializable;
 import jchess.communication.in.LobbyCreationAction;
 import jchess.communication.in.LobbyJoinAction;
 import jchess.communication.in.LobbyStartAction;
-import jchess.communication.out.CommGame;
+import jchess.communication.out.CommGameStart;
 import jchess.communication.out.CommLobby;
 import jchess.communication.out.SocketMessage;
+import jchess.communication.out.SocketMessageType;
 import jchess.core.CoreGame;
 import jchess.core.CoreLobby;
 import jchess.core.CoreModel;
 import jchess.core.CoreUser;
 
+import java.io.IOException;
 import java.util.Optional;
 
 /**
@@ -35,8 +37,8 @@ public class LobbyService {
      * <ul>
      *     <li>{@code 200}: On success, returns the new lobby object.</li>
      *     <li>{@code 400}: If a lobby with the same name already exists.</li>
+     *     <li>{@code 401}: If the provided auth string does not fit the user id.</li>
      *     <li>{@code 400}: If the lobby name is blank</li>
-     *     <li>{@code 405}: If the provided auth string does not fit the user id.</li>
      * </ul>
      *
      * @see LobbyCreationAction expected JSON (in)
@@ -73,8 +75,8 @@ public class LobbyService {
      *     <li>{@code 200}: On success, returns the lobby object updated to incorporate the user.</li>
      *     <li>{@code 400}: If the lobby name is blank.</li>
      *     <li>{@code 400}: If the lobby is already full.</li>
+     *     <li>{@code 401}: If the provided auth string does not fit the user id.</li>
      *     <li>{@code 404}: If no lobby with a matching name exists.</li>
-     *     <li>{@code 405}: If the provided auth string does not fit the user id.</li>
      * </ul>
      *
      * @see LobbyJoinAction expected JSON (in)
@@ -105,7 +107,7 @@ public class LobbyService {
                     lobby.addUser(user);
 
                     final CommLobby commLobby = new CommLobby(lobby);
-                    LobbySocket.multicast(lobby, new SocketMessage(commLobby));
+                    LobbySocket.multicast(lobby, new SocketMessage(commLobby, SocketMessageType.LOBBY_UPDATE));
                     return new Result<>(commLobby);
                 }).toResponse(RootService::ok);
     }
@@ -118,8 +120,8 @@ public class LobbyService {
      * <ul>
      *     <li>{@code 200}: On success, returns the created game object.</li>
      *     <li>{@code 400}: If the lobby is not full.</li>
+     *     <li>{@code 401}: If the provided auth string does not fit the user id or the user is not the lobby owner.</li>
      *     <li>{@code 404}: If no lobby with a matching id exists.</li>
-     *     <li>{@code 405}: If the provided auth string does not fit the user id or the user is not the lobby owner.</li>
      * </ul>
      */
     @POST
@@ -139,10 +141,20 @@ public class LobbyService {
                     CoreModel.getModel().addGame(game);
                     CoreModel.getModel().removeLobby(lobby);
 
-                    final CommGame commGame = new CommGame(game);
-                    LobbySocket.multicast(lobby, new SocketMessage(commGame));
-
-                    return commGame;
+                    final CommGameStart commGameStart = new CommGameStart(game);
+                    final String message = new SocketMessage(commGameStart, SocketMessageType.GAME_START).jsonEncode();
+                    lobby.getSessions().forEach(session -> {
+                        session.getAsyncRemote().sendText(message,
+                                result -> {
+                                    try {
+                                        session.close();
+                                    } catch (final IOException e) {
+                                        // TODO log
+                                        e.printStackTrace();
+                                    }
+                                });
+                    });
+                    return commGameStart;
                 })
                 .toResponse(RootService::ok);
     }

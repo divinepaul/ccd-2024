@@ -32,8 +32,6 @@ public class Player implements Serializable {
     private final CoreUser user;
     private final Color color;
 
-    boolean goDown;
-
     public Player(final CoreUser user, final Color color) {
         this.user = user;
         this.color = color;
@@ -48,11 +46,13 @@ public class Player implements Serializable {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o)
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        if (!(o instanceof final Player player))
+        }
+        if (!(o instanceof final Player player)) {
             return false;
+        }
 
         return Objects.equals(this.user, player.user) && this.color == player.color;
     }

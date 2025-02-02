@@ -11,10 +11,22 @@ import jchess.communication.out.SocketMessage;
 import jchess.core.CoreLobby;
 import jchess.core.CoreModel;
 
-import java.io.IOException;
-
+/**
+ * This websocket propagates lobby updates.
+ * <b>URI</b>
+ * {@code 3chess/socket/lobby/{id}}
+ * <b>Messages</b>
+ * The websocket sends the following {@link SocketMessage}s.
+ * <ul>
+ *     <li>LOBBY_UPDATE|CommLobby</li>
+ *     <li>GAME_START|CommGameStart</li>
+ * </ul>
+ *
+ * @see jchess.communication.out.CommLobby
+ * @see jchess.communication.out.CommGameStart
+ */
 @ServerEndpoint("/socket/lobby/{id}")
-public class LobbySocket {
+public class LobbySocket extends Websocket {
     @OnOpen
     public void onOpen(final Session session, @PathParam("id") final String id) {
         Logging.logIncoming("WS OPENED /socket/lobby/" + id);
@@ -23,12 +35,13 @@ public class LobbySocket {
                 .map(lobbyId -> CoreModel.getModel().getLobby(lobbyId))
                 .flatMap(lobby -> Result.fromOptional(lobby, HttpError.LOBBY_NOT_FOUND))
                 .map(lobby -> {
+                    session.setMaxIdleTimeout(120_000);
                     lobby.addSession(session);
                     return lobby;
                 });
 
         if (!result.isOk()) {
-            close(session, new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, result.getError().message));
+            this.close(session, new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, result.getError().message));
         }
     }
 
@@ -42,14 +55,6 @@ public class LobbySocket {
 
         for (final Session session : lobby.getSessions()) {
             session.getAsyncRemote().sendText(json.jsonEncode());
-        }
-    }
-
-    private static void close(final Session session, final CloseReason reason) {
-        try {
-            session.close(reason);
-        } catch (final IOException e) {
-            // TODO: log this
         }
     }
 }

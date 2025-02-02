@@ -21,29 +21,42 @@
 package jchess;
 
 import jchess.core.CoreUser;
+import jchess.core.MoveOutcome;
 
-import java.util.List;
+import java.util.*;
 
-/**
- * Class responsible for the starts of new games, loading games,
- * saving it, and for ending it.
- * This class is also responsible for appoing player with have
- * a move at the moment
- */
 public class Game {
-
-    private Settings settings;
-    private Chessboard chessboard;
+    private final Settings settings;
+    private final Chessboard chessboard;
+    private final Map<Player, List<Piece>> capturedPieces;
     private Player activePlayer;
-    private GameClock gameClock;
-    private Moves moves;
 
-    public Game(final List<CoreUser> users, final int time) {
-        this.moves = new Moves(this);
-        settings = new Settings(users, time, time > 0);
+    public Game(final CoreUser userWhite, final CoreUser userBlack, final CoreUser userRed) {
+        this.settings = new Settings(userWhite, userBlack, userRed);
+        this.capturedPieces = this.initializeCapturedPieces();
+        this.chessboard = new Chessboard(this);
+
         this.activePlayer = this.settings.getPlayer(Color.WHITE);
-        chessboard = new Chessboard(this.settings, this.moves);
-        gameClock = new GameClock(this);
+    }
+
+    public Player getPlayerWhite() {
+        return this.settings.getPlayer(Color.WHITE);
+    }
+
+    public List<Piece> getCapturedPieces(final Player player) {
+        if (this.capturedPieces.containsKey(player)) {
+            return this.capturedPieces.get(player);
+        }
+
+        return List.of();
+    }
+
+    public Player getPlayerBlack() {
+        return this.settings.getPlayer(Color.BLACK);
+    }
+
+    public Player getPlayerRed() {
+        return this.settings.getPlayer(Color.RED);
     }
 
     public Settings getSettings() {
@@ -54,49 +67,17 @@ public class Game {
         return this.chessboard;
     }
 
-    public GameClock getGameClock() {
-        return this.gameClock;
-    }
-
-    public Moves getMoves() {
-        return this.moves;
-    }
-
-    /**
-     * Method to Start new game
-     *
-     */
-    public void newGame() {
-
-        // TODO: implement the rest.
-        chessboard.setPieces(settings.getPlayer(Color.WHITE), settings.getPlayer(Color.BLACK),
-                settings.getPlayer(Color.RED));
-        activePlayer = settings.getPlayer(Color.WHITE);
-    }
-
-    /**
-     * Method to end game
-     * 
-     * @param message what to show player(s) at end of the game (for example "draw",
-     *                "black wins" etc.)
-     */
-    public void endGame(String message) {
-        System.out.println(message);
-    }
-
     /**
      * Method to swich active players after move
      */
-    public void switchActive() {
-        if (activePlayer == settings.getPlayer(Color.WHITE)) {
+    public void switchActivePlayer() {
+        if (activePlayer.equals(settings.getPlayer(Color.WHITE))) {
             activePlayer = settings.getPlayer(Color.BLACK);
-        } else if (activePlayer == settings.getPlayer(Color.BLACK)) {
+        } else if (activePlayer.equals(settings.getPlayer(Color.BLACK))) {
             activePlayer = settings.getPlayer(Color.RED);
         } else {
             activePlayer = settings.getPlayer(Color.WHITE);
         }
-
-        this.gameClock.switch_clocks();
     }
 
     /**
@@ -108,21 +89,32 @@ public class Game {
         return this.activePlayer;
     }
 
-    /**
-     * Method to go to next move (checks if game is local/network etc.)
-     */
-    public void nextMove() {
-        switchActive();
+    public MoveOutcome makeMove(final HexCell origin, final HexCell target) {
+        if (!chessboard.isValidMove(this.activePlayer, origin, target)) {
+            return new MoveOutcome(false, null, Optional.empty());
+        }
+
+        final Optional<Piece> oldTargetPiece = target.getPiece();
+        final Piece movedPiece = origin.getPiece().get();
+
+        target.setPiece(movedPiece);
+        origin.removePiece();
+        movedPiece.onMove(origin, target);
+        oldTargetPiece.ifPresent(piece -> this.capturedPieces.get(activePlayer).add(piece));
+
+        this.switchActivePlayer();
+        System.out.println("move made");
+
+        return new MoveOutcome(true, movedPiece, oldTargetPiece);
     }
 
-    public boolean undo() {
-        // TODO: implement
-        return true;
-    }
+    private Map<Player, List<Piece>> initializeCapturedPieces() {
+        final Map<Player, List<Piece>> capturedPieces = new HashMap<>();
+        for (final Color color : Color.values()) {
+            final Player player = this.settings.getPlayer(color);
+            capturedPieces.put(player, new ArrayList<>());
+        }
 
-    public boolean redo() {
-        // TODO: implement
-        return true;
+        return capturedPieces;
     }
-
 }
