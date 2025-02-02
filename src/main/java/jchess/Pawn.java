@@ -44,6 +44,10 @@ public class Pawn extends Piece {
     @Override
     void onMove(final HexCell oldCell, final HexCell newCell) {
         this.firstMove = false;
+
+        if (Pawn.isOnBaseline(newCell)) {
+            this.promote(newCell);
+        }
     }
 
     private boolean reachableFoe(final RelativePosition relativePosition) {
@@ -63,5 +67,16 @@ public class Pawn extends Piece {
             }
         }
         return false;
+    }
+
+    private void promote(final HexCell cell) {
+        final Queen queen = new Queen(this.getPlayer());
+        cell.setPiece(queen);
+    }
+
+    private static boolean isOnBaseline(final HexCell cell) {
+        return cell.getA() == 0
+                || cell.getB() == 0
+                || cell.getC() == 0;
     }
 }
