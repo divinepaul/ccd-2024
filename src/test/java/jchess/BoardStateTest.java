@@ -18,8 +18,9 @@ public class BoardStateTest {
             testPieceCount(game, PieceType.KING, color, 1);
             testPieceCount(game, PieceType.QUEEN, color, 1);
             testPieceCount(game, PieceType.KNIGHT, color, 2);
-            testPieceCount(game, PieceType.BISHOP, color, 3);
+            testPieceCount(game, PieceType.BISHOP, color, 2);
             testPieceCount(game, PieceType.ROOK, color, 2);
+            testPieceCount(game, PieceType.INFILTRATOR, color, 1);
             testPieceCount(game, PieceType.PAWN, color, 19);
         }
     }

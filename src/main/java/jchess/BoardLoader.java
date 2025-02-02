@@ -10,7 +10,7 @@ import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
 /**
@@ -23,26 +23,25 @@ final class BoardLoader {
     private static final int INDEX_PIECE_TYPE = 2;
     private static final int INDEX_COLOUR = 3;
 
-    private static final Map<String, Function<Player, Piece>> PIECES = new HashMap<>();
+    private static final Map<PieceType, BiFunction<Player, Game, Piece>> PIECES = new HashMap<>();
 
     static {
-        PIECES.put("PAWN", Pawn::new);
-        PIECES.put("ROOK", Rook::new);
-        PIECES.put("KNIGHT", Knight::new);
-        PIECES.put("BISHOP", Bishop::new);
-        PIECES.put("QUEEN", Queen::new);
-        PIECES.put("KING", King::new);
+        PIECES.put(PieceType.PAWN, (p, g) -> new Pawn(p));
+        PIECES.put(PieceType.ROOK, (p, g) -> new Rook(p));
+        PIECES.put(PieceType.KNIGHT, (p, g) -> new Knight(p));
+        PIECES.put(PieceType.BISHOP, (p, g) -> new Bishop(p));
+        PIECES.put(PieceType.QUEEN, (p, g) -> new Queen(p));
+        PIECES.put(PieceType.KING, (p, g) -> new King(p));
+        PIECES.put(PieceType.INFILTRATOR, Infiltrator::new);
     }
 
-    private final Settings settings;
+    private final Game game;
 
-    BoardLoader(final Settings settings) throws URISyntaxException {
-        this.settings = settings;
+    BoardLoader(final Game game) throws URISyntaxException {
+        this.game = game;
     }
 
     List<PieceState> load(final String path) {
-        final List<PieceState> pieces = new ArrayList<>();
-
         try (final Stream<String> stream = readResource(path)) {
             return parseLines(stream);
         } catch (final IOException e) {
@@ -89,12 +88,13 @@ final class BoardLoader {
 
     private Optional<Piece> parsePiece(final String pieceType, final String colour) {
         final Optional<Player> player = parsePlayer(colour);
-        if (player.isEmpty()) {
+        final Optional<PieceType> type = PieceType.fromString(pieceType);
+        if (player.isEmpty() || type.isEmpty()) {
             return Optional.empty();
         }
 
-        if (PIECES.containsKey(pieceType)) {
-            return Optional.of(PIECES.get(pieceType).apply(player.get()));
+        if (PIECES.containsKey(type.get())) {
+            return Optional.of(PIECES.get(type.get()).apply(player.get(), this.game));
         }
 
         return Optional.empty();
@@ -103,7 +103,7 @@ final class BoardLoader {
     private Optional<Player> parsePlayer(final String colour) {
         for (final Color c : Color.values()) {
             if (c.name().toLowerCase().equals(colour)) {
-                return Optional.of(this.settings.getPlayer(c));
+                return Optional.of(this.game.getSettings().getPlayer(c));
             }
         }
         return Optional.empty();

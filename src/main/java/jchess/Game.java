@@ -23,21 +23,32 @@ package jchess;
 import jchess.core.CoreUser;
 import jchess.core.MoveOutcome;
 
-import java.util.Optional;
+import java.util.*;
 
 public class Game {
     private final Settings settings;
     private final Chessboard chessboard;
+    private final Map<Player, List<Piece>> capturedPieces;
     private Player activePlayer;
 
     public Game(final CoreUser userWhite, final CoreUser userBlack, final CoreUser userRed) {
-        settings = new Settings(userWhite, userBlack, userRed);
+        this.settings = new Settings(userWhite, userBlack, userRed);
+        this.capturedPieces = this.initializeCapturedPieces();
+        this.chessboard = new Chessboard(this);
+
         this.activePlayer = this.settings.getPlayer(Color.WHITE);
-        chessboard = new Chessboard(this.settings);
     }
 
     public Player getPlayerWhite() {
         return this.settings.getPlayer(Color.WHITE);
+    }
+
+    public List<Piece> getCapturedPieces(final Player player) {
+        if (this.capturedPieces.containsKey(player)) {
+            return this.capturedPieces.get(player);
+        }
+
+        return List.of();
     }
 
     public Player getPlayerBlack() {
@@ -89,9 +100,21 @@ public class Game {
         target.setPiece(movedPiece);
         origin.removePiece();
         movedPiece.onMove(origin, target);
+        oldTargetPiece.ifPresent(piece -> this.capturedPieces.get(activePlayer).add(piece));
+
         this.switchActivePlayer();
         System.out.println("move made");
 
         return new MoveOutcome(true, movedPiece, oldTargetPiece);
+    }
+
+    private Map<Player, List<Piece>> initializeCapturedPieces() {
+        final Map<Player, List<Piece>> capturedPieces = new HashMap<>();
+        for (final Color color : Color.values()) {
+            final Player player = this.settings.getPlayer(color);
+            capturedPieces.put(player, new ArrayList<>());
+        }
+
+        return capturedPieces;
     }
 }

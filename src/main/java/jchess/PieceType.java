@@ -1,16 +1,29 @@
 package jchess;
 
+import java.util.Optional;
+
 public enum PieceType {
-    PAWN("P"),
-    ROOK("R"),
-    KNIGHT("N"),
-    BISHOP("B"),
-    QUEEN("Q"),
-    KING("K");
+    PAWN(1),
+    INFILTRATOR(1),
+    ROOK(5),
+    KNIGHT(3),
+    BISHOP(3),
+    QUEEN(9),
+    KING(0);
 
-    public final String notation;
+    public final int value;
 
-    PieceType(final String notation) {
-        this.notation = notation;
+    PieceType(final int value) {
+        this.value = value;
+    }
+
+    public static Optional<PieceType> fromString(final String pieceType) {
+        for (final PieceType piece : PieceType.values()) {
+            if (piece.toString().equals(pieceType)) {
+                return Optional.of(piece);
+            }
+        }
+
+        return Optional.empty();
     }
 }
