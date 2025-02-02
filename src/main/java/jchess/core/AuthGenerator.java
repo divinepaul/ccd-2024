@@ -2,7 +2,7 @@ package jchess.core;
 
 import java.util.Random;
 
-public class AuthGenerator {
+public final class AuthGenerator {
     private static final Random RANDOM = new Random();
 
     private static final int UPPER_LETTER_START = 65;
@@ -12,6 +12,10 @@ public class AuthGenerator {
     private static final int AUTH_LEN = 32;
     private static final int ALPHABET_LEN = 26;
     private static final int NUM_LEN = 10;
+
+    private AuthGenerator() {
+        // nothing to do
+    }
 
     public static String generate() {
         final StringBuilder sb = new StringBuilder();

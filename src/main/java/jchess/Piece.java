@@ -38,9 +38,9 @@ public abstract class Piece implements Comparable<Piece> {
     /*
      * player dependent coordinate view, allows for player independent move function.
      */
-    abstract boolean reachable(final RelativePosition delta, final Predicate<RelativePosition> isOccupied);
+    abstract boolean reachable(RelativePosition delta, Predicate<RelativePosition> isOccupied);
 
-    abstract void onMove(final HexCell oldCell, final HexCell newCell);
+    abstract void onMove(HexCell oldCell, HexCell newCell);
 
     public boolean canMove(final HexCell origin, final HexCell target, final Chessboard chessboard) {
         final int da = target.getA() - origin.getA();
@@ -83,7 +83,4 @@ public abstract class Piece implements Comparable<Piece> {
     public int compareTo(final Piece o) {
         return Integer.compare(this.type.value, o.type.value);
     }
-}
-
-record RelativePosition(int deltaBase, int deltaRight, int deltaLeft) {
 }

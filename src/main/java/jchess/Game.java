@@ -71,9 +71,9 @@ public class Game {
      * Method to swich active players after move
      */
     public void switchActivePlayer() {
-        if (activePlayer == settings.getPlayer(Color.WHITE)) {
+        if (activePlayer.equals(settings.getPlayer(Color.WHITE))) {
             activePlayer = settings.getPlayer(Color.BLACK);
-        } else if (activePlayer == settings.getPlayer(Color.BLACK)) {
+        } else if (activePlayer.equals(settings.getPlayer(Color.BLACK))) {
             activePlayer = settings.getPlayer(Color.RED);
         } else {
             activePlayer = settings.getPlayer(Color.WHITE);

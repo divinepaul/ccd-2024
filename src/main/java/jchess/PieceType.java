@@ -18,7 +18,7 @@ public enum PieceType {
     }
 
     public static Optional<PieceType> fromString(final String pieceType) {
-        for (final PieceType piece : PieceType.values()) {
+        for (final PieceType piece : values()) {
             if (piece.toString().equals(pieceType)) {
                 return Optional.of(piece);
             }

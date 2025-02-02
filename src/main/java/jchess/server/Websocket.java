@@ -10,7 +10,7 @@ abstract class Websocket {
         try {
             session.close(reason);
         } catch (final IOException e) {
-            // TODO: log this
+            e.printStackTrace();
         }
     }
 }

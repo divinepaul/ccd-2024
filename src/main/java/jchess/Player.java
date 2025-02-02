@@ -49,10 +49,12 @@ public class Player implements Serializable {
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof final Player player))
+        }
+        if (!(o instanceof final Player player)) {
             return false;
+        }
 
         return Objects.equals(this.user, player.user) && this.color == player.color;
     }

@@ -53,7 +53,7 @@ final class BoardLoader {
 
     private List<PieceState> parseLines(final Stream<String> stream) {
         return stream.map(line -> line.split(","))
-                .filter(arr -> arr.length == BoardLoader.REQUIRED_PARAMETERS)
+                .filter(arr -> arr.length == REQUIRED_PARAMETERS)
                 .map(this::parseLine)
                 .flatMap(Optional::stream)
                 .toList();
@@ -102,7 +102,7 @@ final class BoardLoader {
 
     private Optional<Player> parsePlayer(final String colour) {
         for (final Color c : Color.values()) {
-            if (c.name().toLowerCase().equals(colour)) {
+            if (c.name().toLowerCase(Locale.US).equals(colour)) {
                 return Optional.of(this.game.getSettings().getPlayer(c));
             }
         }

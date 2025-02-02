@@ -2,10 +2,11 @@ package jchess.core;
 
 import java.math.BigInteger;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-public class CoreModel {
+public final class CoreModel {
     private static final CoreModel INSTANCE = new CoreModel();
 
     private final CoreContainer<CoreUser> users = new CoreContainer<>();
@@ -19,7 +20,7 @@ public class CoreModel {
     }
 
     public static CoreModel getModel() {
-        return CoreModel.INSTANCE;
+        return INSTANCE;
     }
 
     public Optional<CoreUser> getUser(final BigInteger id) {
@@ -63,7 +64,7 @@ public class CoreModel {
     }
 
     static class CoreContainer<T extends CoreObject> {
-        private final HashMap<BigInteger, T> coreObjects = new HashMap<>();
+        private final Map<BigInteger, T> coreObjects = new HashMap<>();
 
         Optional<T> get(final BigInteger id) {
             return Optional.ofNullable(this.coreObjects.get(id));

@@ -45,7 +45,7 @@ public class Pawn extends Piece {
     void onMove(final HexCell oldCell, final HexCell newCell) {
         this.firstMove = false;
 
-        if (Pawn.isOnBaseline(newCell)) {
+        if (isOnBaseline(newCell)) {
             this.promote(newCell);
         }
     }

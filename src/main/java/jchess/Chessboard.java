@@ -22,9 +22,7 @@ package jchess;
 
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -35,18 +33,13 @@ import java.util.stream.Collectors;
 public class Chessboard {
     private static final String INIT_BOARD = "board.3chess";
 
-    private final int size = 9;
+    private final static int SIZE = 9;
 
     private final List<HexCell> cells;
-    private final Map<Integer, HexCell> aRowIndex = new HashMap<>();
-    private final Map<Integer, HexCell> bRowIndex = new HashMap<>();
-    private final Map<Integer, HexCell> cRowIndex = new HashMap<>();
     private final int triSize;
-    private final Settings settings;
 
     public Chessboard(final Game game) {
-        this.settings = game.getSettings();
-        this.triSize = 3 * size - 2;
+        this.triSize = 3 * SIZE - 2;
 
         this.cells = this.initializeBoard();
 
@@ -60,7 +53,7 @@ public class Chessboard {
     }
 
     public int getSize() {
-        return size;
+        return SIZE;
     }
 
     public int getTriSize() {
@@ -161,6 +154,6 @@ public class Chessboard {
     }
 
     private boolean isInBounds(final int index) {
-        return index >= 0 && index <= (2 * this.size - 2);
+        return index >= 0 && index <= (2 * SIZE - 2);
     }
 }

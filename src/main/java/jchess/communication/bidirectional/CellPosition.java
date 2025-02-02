@@ -28,6 +28,7 @@ public class CellPosition implements JsonSerializable {
      * Reserved for GSON serialization.
      */
     CellPosition() {
+        // reserved for GSON serialization.
     }
 
     public CellPosition(final HexCell cell) {

@@ -33,7 +33,7 @@ public class Bishop extends Piece {
 
     @Override
     public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
-        return Bishop.canReach(relativePosition, isOccupied);
+        return canReach(relativePosition, isOccupied);
     }
 
     @Override
@@ -42,19 +42,24 @@ public class Bishop extends Piece {
     }
 
     public static boolean canReach(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
-        if (Bishop.isDiagonal(relativePosition.deltaBase(), relativePosition.deltaRight(), relativePosition.deltaLeft()))
+        if (isDiagonal(relativePosition.deltaBase(), relativePosition.deltaRight(), relativePosition.deltaLeft())) {
             return noObstaclesInPath(relativePosition, isOccupied);
-        if (Bishop.isDiagonal(relativePosition.deltaBase(), relativePosition.deltaLeft(), relativePosition.deltaRight()))
+        }
+        if (isDiagonal(relativePosition.deltaBase(), relativePosition.deltaLeft(), relativePosition.deltaRight())) {
             return noObstaclesInPath(relativePosition, isOccupied);
+        }
 
-        if (Bishop.isDiagonal(relativePosition.deltaRight(), relativePosition.deltaBase(), relativePosition.deltaLeft()))
+        if (isDiagonal(relativePosition.deltaRight(), relativePosition.deltaBase(), relativePosition.deltaLeft())) {
             return noObstaclesInPath(relativePosition, isOccupied);
-        if (Bishop.isDiagonal(relativePosition.deltaRight(), relativePosition.deltaLeft(), relativePosition.deltaBase()))
+        }
+        if (isDiagonal(relativePosition.deltaRight(), relativePosition.deltaLeft(), relativePosition.deltaBase())) {
             return noObstaclesInPath(relativePosition, isOccupied);
+        }
 
-        if (Bishop.isDiagonal(relativePosition.deltaLeft(), relativePosition.deltaBase(), relativePosition.deltaRight()))
+        if (isDiagonal(relativePosition.deltaLeft(), relativePosition.deltaBase(), relativePosition.deltaRight())) {
             return noObstaclesInPath(relativePosition, isOccupied);
-        return Bishop.isDiagonal(relativePosition.deltaLeft(), relativePosition.deltaRight(), relativePosition.deltaBase())
+        }
+        return isDiagonal(relativePosition.deltaLeft(), relativePosition.deltaRight(), relativePosition.deltaBase())
                 && noObstaclesInPath(relativePosition, isOccupied);
     }
 

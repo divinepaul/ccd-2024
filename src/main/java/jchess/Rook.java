@@ -31,7 +31,7 @@ public class Rook extends Piece {
 
     @Override
     public boolean reachable(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
-        return Rook.canReach(relativePosition, isOccupied);
+        return canReach(relativePosition, isOccupied);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class Rook extends Piece {
             return false;
         }
 
-        return Rook.noObstaclesInPath(relativePosition, isOccupied);
+        return noObstaclesInPath(relativePosition, isOccupied);
     }
 
     private static boolean noObstaclesInPath(final RelativePosition relativePosition, final Predicate<RelativePosition> isOccupied) {
