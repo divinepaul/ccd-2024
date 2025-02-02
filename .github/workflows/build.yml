@@ -1,4 +1,4 @@
-name: CI with Gradle
+name: Gradle Build
 
 on:
   push:
@@ -26,4 +26,4 @@ jobs:
       uses: gradle/actions/setup-gradle@v4
 
     - name: Build with Gradle Wrapper
-      run: ./gradlew build
+      run: ./gradlew -x jacocoTestReport -x pmdMain -x pmdTest build

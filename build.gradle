@@ -1,6 +1,8 @@
 plugins {
     id 'java'
     id 'war'
+    id 'pmd'
+    id 'jacoco'
 }
 
 group = 'org.example'
@@ -38,8 +40,23 @@ sourceSets {
 
 test {
     useJUnitPlatform()
+    finalizedBy jacocoTestReport
 }
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.outputLocation = layout.buildDirectory.dir("jacoco/html")
+    }
+}
+
 
 // set artefact name
 // dictates the backends root context ("http://{base}/3chess/*")
 war.setArchiveFileName("3chess.war")
+
+// static analysis configuration
+pmd {
+    ruleSets = ["rulesets/java/quickstart.xml"]
+    toolVersion("7.0.0")
+}
