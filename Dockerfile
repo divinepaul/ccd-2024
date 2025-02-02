@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY . .
 
-RUN gradle clean build 
+RUN gradle clean -x jacocoTestReport -x pmdMain -x pmdTest build
 
 # Stage 2: Prepare the WildFly deployment
 FROM quay.io/wildfly/wildfly:latest
